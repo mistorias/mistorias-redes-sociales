@@ -45,6 +45,20 @@ describe("pickHashtags", () => {
     });
   });
 
+  it("no mira los temas que vienen después del segundo hashtag", () => {
+    expect(pickHashtags(["secundaria", "piura", "2026"])).toEqual({
+      hashtags: ["#secundaria", "#piura"],
+      rejected: [],
+    });
+  });
+
+  it("con un solo tema válido, reporta los inválidos y devuelve uno", () => {
+    expect(pickHashtags(["2026", "piura", "ley-30.432"])).toEqual({
+      hashtags: ["#piura"],
+      rejected: ["2026", "ley-30.432"],
+    });
+  });
+
   it("sin temas no hay hashtags", () => {
     expect(pickHashtags([])).toEqual({ hashtags: [], rejected: [] });
   });
