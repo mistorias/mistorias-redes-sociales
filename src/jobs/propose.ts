@@ -10,10 +10,11 @@ import {
   type BuiltProposal,
 } from "../proposal/proposal.ts";
 
-// Las historias publicadas antes de este día no se proponen: el feed trae
-// todas, y ninguna anterior al flujo tiene propuesta. Sin este tope, la
-// primera corrida abriría un PR por cada historia vieja.
-export const BROADCAST_SINCE = "2026-11-26T00:00:00.000Z";
+// Las historias publicadas antes de este día no se proponen: la primera
+// difusión del flujo es la del 1 de diciembre de 2026. El feed trae todas las
+// historias, y sin este tope la primera corrida abriría un PR por cada una de
+// las anteriores. Las fechas del feed son medianoche UTC del día de la historia.
+export const BROADCAST_SINCE = "2026-12-01T00:00:00.000Z";
 
 const BASE_BRANCH = "main";
 

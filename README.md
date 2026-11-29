@@ -89,9 +89,12 @@ despliegues solo desde `main`:
 - Quitar el skill `publicar-en-redes` de la cuenta de Claude: lo reemplaza este
   flujo.
 
-Hecho en mistorias-web: `/historias.json` ya está publicado en producción. Antes
-del primer registro falta ampliar el gate de carpetas de historia para que
-acepte `difusion.json`.
+Hecho en mistorias-web: `/historias.json` ya está publicado en producción y el
+gate de carpetas de historia ya acepta `difusion.json`
+([mistorias-web#221](https://github.com/mistorias/mistorias-web/pull/221)).
+
+La primera difusión de este flujo es la de las historias publicadas desde el 1
+de diciembre de 2026 (`BROADCAST_SINCE`); las anteriores no se proponen.
 
 Siguiente tarea de código: las plantillas por red, el script que arma los
 textos, los jobs `proponer`, `difundir` y `registrar`, y sus tests de

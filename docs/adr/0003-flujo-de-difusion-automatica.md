@@ -161,9 +161,10 @@ flowchart TD
    cancelada no se vuelve a proponer sola. Para difundirla después se vuelve a
    correr esa ejecución (_Re-run all jobs_). El job `difundir` no agenda en una
    red que ya tiene una entrada `difundido` en el registro. El cron solo
-   considera las historias publicadas desde el 2026-11-26 (`BROADCAST_SINCE`
-   en el código): el feed trae todas, y sin ese tope la primera corrida abriría
-   una propuesta por cada historia anterior al flujo.
+   considera las historias publicadas desde el 2026-12-01, día de la primera
+   difusión (`BROADCAST_SINCE` en el código): el feed trae todas, y sin ese
+   tope la primera corrida abriría una propuesta por cada historia anterior al
+   flujo.
 
 ## Consecuencias
 
@@ -190,10 +191,13 @@ flowchart TD
     gracia en GitHub; hay que comprobarlo con una ejecución cancelada real. Si
     falla, los borradores quedan inertes (un borrador no se publica) y se borran
     a mano.
-- mistorias-web ya publica `/historias.json`. Falta que acepte `difusion.json`
-  dentro de la carpeta de una historia: hoy su gate de carpetas solo admite
-  `principal.jpg` y rompería el build. Ese cambio va en mistorias-web y **se
-  fusiona antes** que el primer registro.
+- mistorias-web ya publica `/historias.json`, y su gate de carpetas ya admite
+  `difusion.json` dentro de la carpeta de una historia
+  ([mistorias-web#221](https://github.com/mistorias/mistorias-web/pull/221)). Lo
+  valida con un esquema estricto, sin campos de más, y exige que `story` sea el
+  nombre de la carpeta. Si el registro cambia de forma, primero se amplía ese
+  esquema en mistorias-web y después se escribe aquí; si no, falla el PR
+  diario `contenido/actualizar`.
 - El feed de mistorias-web ya trae los dos datos que las plantillas necesitan
   fuera del estándar: el título de la primera noticia
   (`_mistorias.primeraNoticia`) y el texto alternativo de la imagen
