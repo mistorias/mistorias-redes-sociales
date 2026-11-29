@@ -89,8 +89,9 @@ despliegues solo desde `main`:
 - Quitar el skill `publicar-en-redes` de la cuenta de Claude: lo reemplaza este
   flujo.
 
-Antes del primer registro, en mistorias-web: publicar `/historias.json` y
-ampliar el gate de carpetas de historia para que acepte `difusion.json`.
+Hecho en mistorias-web: `/historias.json` ya está publicado en producción. Antes
+del primer registro falta ampliar el gate de carpetas de historia para que
+acepte `difusion.json`.
 
 Siguiente tarea de código: las plantillas por red, el script que arma los
 textos, los jobs `proponer`, `difundir` y `registrar`, y sus tests de
