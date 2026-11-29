@@ -168,13 +168,19 @@ flowchart TD
    Buffer, que es el que salió. Si se canceló `difundir`, `registrar` no corre.
    Un fallo no se reintenta solo: queda registrado y a la vista. El registro ya
    no lleva `utmCampaign`: el enlace solo trae `utm_source` y ese campo no
-   tendría de dónde salir. Hasta que mistorias-web lo quite de su esquema y
-   mistorias-contenido de su contrato, `registrar` no puede abrir el PR.
+   tendría de dónde salir. mistorias-web ya lo quitó de su esquema
+   ([mistorias-web#282](https://github.com/mistorias/mistorias-web/pull/282)) y
+   mistorias-contenido de su contrato
+   ([mistorias-contenido#79](https://github.com/mistorias/mistorias-contenido/pull/79)).
 7. **Sin duplicados.** El cron no abre una propuesta si ya existe
    `difusiones/<slug>.json` o un PR abierto para ese slug; por eso una difusión
    cancelada no se vuelve a proponer sola. Para difundirla después se vuelve a
    correr esa ejecución (_Re-run all jobs_). El job `difundir` no agenda en una
-   red que ya tiene una entrada `difundido` en el registro.
+   red que ya tiene una entrada `difundido` en el registro. El cron solo
+   considera las historias publicadas desde el 2026-12-01, día de la primera
+   difusión (`BROADCAST_SINCE` en el código): el feed trae todas, y sin ese
+   tope la primera corrida abriría una propuesta por cada historia anterior al
+   flujo.
 
 ## Consecuencias
 
@@ -201,10 +207,13 @@ flowchart TD
     gracia en GitHub; hay que comprobarlo con una ejecución cancelada real. Si
     falla, los borradores quedan inertes (un borrador no se publica) y se borran
     a mano.
-- mistorias-web ya publica `/historias.json`. Falta que acepte `difusion.json`
-  dentro de la carpeta de una historia: hoy su gate de carpetas solo admite
-  `principal.jpg` y rompería el build. Ese cambio va en mistorias-web y **se
-  fusiona antes** que el primer registro.
+- mistorias-web ya publica `/historias.json`, y su gate de carpetas ya admite
+  `difusion.json` dentro de la carpeta de una historia
+  ([mistorias-web#221](https://github.com/mistorias/mistorias-web/pull/221)). Lo
+  valida con un esquema estricto, sin campos de más, y exige que `story` sea el
+  nombre de la carpeta. Si el registro cambia de forma, primero se amplía ese
+  esquema en mistorias-web y después se escribe aquí; si no, falla el PR
+  diario `contenido/actualizar`.
 - El feed de mistorias-web ya trae los dos datos que las plantillas necesitan
   fuera del estándar: el título de la primera noticia
   (`_mistorias.primeraNoticia`) y el texto alternativo de la imagen

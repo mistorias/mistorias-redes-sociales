@@ -78,8 +78,9 @@ despliegues solo desde `main`:
   como secret `BUFFER_API_KEY` del environment `buffer`.
 - Si el spike confirma que existe: generar una segunda llave de solo lectura y
   guardarla como `BUFFER_READ_ONLY_API_KEY` en el environment `buffer-lectura`.
-- Crear la GitHub App **propuestas**, instalarla solo en este repo con
-  `contents: write` y `pull_requests: write`, y guardar
+- Crear la GitHub App **propuestas**, llamada `mistorias-propuestas` (el nombre
+  de una App es único en GitHub y `propuestas` ya es una cuenta), instalarla
+  solo en este repo con `contents: write` y `pull_requests: write`, y guardar
   `SOCIAL_PROPOSALS_BOT_CLIENT_ID` (variable) y
   `SOCIAL_PROPOSALS_BOT_PRIVATE_KEY` (secret) en el environment `propuestas`.
 - Crear la GitHub App **registro**, instalarla solo en `mistorias-contenido` con
@@ -89,9 +90,12 @@ despliegues solo desde `main`:
 - Quitar el skill `publicar-en-redes` de la cuenta de Claude: lo reemplaza este
   flujo.
 
-Hecho en mistorias-web: `/historias.json` ya está publicado en producción. Antes
-del primer registro falta ampliar el gate de carpetas de historia para que
-acepte `difusion.json`.
+Hecho en mistorias-web: `/historias.json` ya está publicado en producción y el
+gate de carpetas de historia ya acepta `difusion.json`
+([mistorias-web#221](https://github.com/mistorias/mistorias-web/pull/221)).
+
+La primera difusión de este flujo es la de las historias publicadas desde el 1
+de diciembre de 2026 (`BROADCAST_SINCE`); las anteriores no se proponen.
 
 Siguiente tarea de código: las plantillas por red, el script que arma los
 textos, los jobs `proponer`, `difundir` y `registrar`, y sus tests de

@@ -94,6 +94,12 @@ usa para actualizar el contenido (`CONTENT_BOT_*`):
 | **propuestas** | `mistorias-redes-sociales` | `contents: write`, `pull_requests: write` |
 | **registro**   | `mistorias-contenido`      | `contents: write`, `pull_requests: write` |
 
+El nombre de una App es único en todo GitHub y no puede coincidir con una cuenta
+existente. Por eso la App **propuestas** se llama `mistorias-propuestas`
+(`propuestas` ya es una cuenta), y los PRs que abre salen a nombre de
+`mistorias-propuestas[bot]`. Los nombres de esta tabla son el rol; la
+configuración se identifica por el _Client ID_ de cada App, no por su nombre.
+
 El token de instalación se genera en cada job y vence en una hora; el job
 `registrar` lo genera al final, cuando ya tiene el resultado. Son dos Apps y no
 una porque una sola clave privada podría emitir tokens para ambos repos: si se
