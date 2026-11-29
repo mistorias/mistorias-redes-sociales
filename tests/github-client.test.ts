@@ -12,7 +12,6 @@ const GITHUB = JSON.parse(
   readFileSync(new URL("fixtures/github.json", import.meta.url), "utf8"),
 ) as Record<string, unknown>;
 
-const REPO = "/repos/mistorias/mistorias-redes-sociales";
 const TOKEN = "ghs_token-de-prueba";
 
 let server: FakeServer | undefined;
@@ -64,11 +63,13 @@ describe("createGitHubClient", () => {
 
     const error = await github.branchSha("main").catch((e: unknown) => e);
 
-    expect(server?.requests[0]?.headers.authorization).toBe(`Bearer ${TOKEN}`);
+    expect(server?.requests[0]?.headers.authorization).toBe(
+      "Bearer ghs_token-de-prueba",
+    );
     expect(String(error)).toBe(
       "Error: GitHub answered HTTP 401 to GET /git/ref/heads/main",
     );
-    expect(String(error)).not.toContain(TOKEN);
+    expect(String(error)).not.toContain("ghs_token-de-prueba");
   });
 
   describe("fileExists", () => {
@@ -77,7 +78,7 @@ describe("createGitHubClient", () => {
 
       expect(await github.fileExists("difusiones/a.json", "main")).toBe(true);
       expect(lastRequest().route).toBe(
-        `GET ${REPO}/contents/difusiones/a.json?ref=main`,
+        "GET /repos/mistorias/mistorias-redes-sociales/contents/difusiones/a.json?ref=main",
       );
     });
 
@@ -104,7 +105,7 @@ describe("createGitHubClient", () => {
 
       expect(await github.hasOpenPullRequest("difusion/a")).toBe(true);
       expect(lastRequest().route).toBe(
-        `GET ${REPO}/pulls?state=open&head=mistorias:difusion/a`,
+        "GET /repos/mistorias/mistorias-redes-sociales/pulls?state=open&head=mistorias:difusion/a",
       );
     });
 
@@ -140,7 +141,7 @@ describe("createGitHubClient", () => {
       await github.createOrResetBranch("difusion/a", "abc");
 
       expect(lastRequest()).toEqual({
-        route: `POST ${REPO}/git/refs`,
+        route: "POST /repos/mistorias/mistorias-redes-sociales/git/refs",
         body: { ref: "refs/heads/difusion/a", sha: "abc" },
       });
     });
@@ -155,7 +156,8 @@ describe("createGitHubClient", () => {
       await github.createOrResetBranch("difusion/a", "abc");
 
       expect(lastRequest()).toEqual({
-        route: `PATCH ${REPO}/git/refs/heads/difusion/a`,
+        route:
+          "PATCH /repos/mistorias/mistorias-redes-sociales/git/refs/heads/difusion/a",
         body: { sha: "abc", force: true },
       });
     });
@@ -180,7 +182,8 @@ describe("createGitHubClient", () => {
     });
 
     expect(lastRequest()).toEqual({
-      route: `PUT ${REPO}/contents/difusiones/a.json`,
+      route:
+        "PUT /repos/mistorias/mistorias-redes-sociales/contents/difusiones/a.json",
       body: { message: "mensaje", branch: "difusion/a", content: "e30K" },
     });
   });
