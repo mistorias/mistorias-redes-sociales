@@ -187,7 +187,7 @@ flowchart TD
     gracia en GitHub; hay que comprobarlo con una ejecución cancelada real. Si
     falla, los borradores quedan inertes (un borrador no se publica) y se borran
     a mano.
-- mistorias-web tiene que publicar `/historias.json` y aceptar `difusion.json`
+- mistorias-web ya publica `/historias.json`. Falta que acepte `difusion.json`
   dentro de la carpeta de una historia: hoy su gate de carpetas solo admite
   `principal.jpg` y rompería el build. Ese cambio va en mistorias-web y **se
   fusiona antes** que el primer registro.
@@ -196,8 +196,8 @@ flowchart TD
   (`_mistorias.primeraNoticia`) y el texto alternativo de la imagen
   (`_mistorias.imageAlt`)
   ([mistorias-web#264](https://github.com/mistorias/mistorias-web/issues/264)).
-  Está publicado en GitHub Pages; en `mistorias.pe/historias.json` devuelve 404
-  hasta que se despliegue a producción, que es el feed que lee el cron.
+  Está publicado en producción, en `mistorias.pe/historias.json`, que es el feed
+  que lee el cron.
 - Consumo de la API: crear, releer y agendar cada borrador, más las consultas de
   estado, suman unas 20 llamadas por semana; muy por debajo de las 3000 cada 30
   días del plan gratuito.
