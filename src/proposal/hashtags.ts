@@ -30,14 +30,17 @@ export type HashtagPick = {
   readonly rejected: readonly string[];
 };
 
-export const pickHashtags = (themes: readonly string[]): HashtagPick => {
-  const hashtags: string[] = [];
-  const rejected: string[] = [];
-  for (const theme of themes) {
-    if (hashtags.length === MAX_HASHTAGS) break;
-    const hashtag = toHashtag(theme);
-    if (hashtag) hashtags.push(hashtag);
-    else rejected.push(theme);
-  }
-  return { hashtags, rejected };
-};
+// Una pasada con `reduce`, sin mutar nada: cada paso devuelve el acumulado
+// nuevo. Con los dos hashtags completos, el resto de los temas ni se mira, así
+// que un tema inválido que viene después no se reporta.
+export const pickHashtags = (themes: readonly string[]): HashtagPick =>
+  themes.reduce<HashtagPick>(
+    (picked, theme) => {
+      if (picked.hashtags.length === MAX_HASHTAGS) return picked;
+      const hashtag = toHashtag(theme);
+      return hashtag
+        ? { ...picked, hashtags: [...picked.hashtags, hashtag] }
+        : { ...picked, rejected: [...picked.rejected, theme] };
+    },
+    { hashtags: [], rejected: [] },
+  );
