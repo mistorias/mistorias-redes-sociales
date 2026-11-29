@@ -78,8 +78,9 @@ despliegues solo desde `main`:
   como secret `BUFFER_API_KEY` del environment `buffer`.
 - Si el spike confirma que existe: generar una segunda llave de solo lectura y
   guardarla como `BUFFER_READ_ONLY_API_KEY` en el environment `buffer-lectura`.
-- Crear la GitHub App **propuestas**, instalarla solo en este repo con
-  `contents: write` y `pull_requests: write`, y guardar
+- Crear la GitHub App **propuestas**, llamada `mistorias-propuestas` (el nombre
+  de una App es único en GitHub y `propuestas` ya es una cuenta), instalarla
+  solo en este repo con `contents: write` y `pull_requests: write`, y guardar
   `SOCIAL_PROPOSALS_BOT_CLIENT_ID` (variable) y
   `SOCIAL_PROPOSALS_BOT_PRIVATE_KEY` (secret) en el environment `propuestas`.
 - Crear la GitHub App **registro**, instalarla solo en `mistorias-contenido` con
