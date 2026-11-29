@@ -1,11 +1,16 @@
 // Largo de un texto según X, que no es el `length` de JavaScript (ADR 0003).
 // Sigue las reglas de twitter-text (configuración v3):
-// - cada enlace cuenta 23, sin importar su largo;
+// - cada enlace cuenta 23, sin importar su largo (ver `URL_LENGTH`);
 // - un emoji cuenta 2, aunque esté hecho de varios puntos de código;
 // - el resto cuenta 1 si cae en los rangos latinos y de puntuación, y 2 si no.
 
 export const X_MAX_LENGTH = 280;
 
+// X reemplaza cada enlace por uno propio acortado con t.co: `https://t.co/` más
+// 10 caracteres, que suman 23. Lo que cuenta es ese enlace y no el que
+// escribimos, así que una URL de 90 caracteres cuesta lo mismo que una de 20.
+// Pasa también con el enlace corto `buff.ly` que Buffer le pone al nuestro
+// (ADR 0003): X lo vuelve a envolver, y sigue costando 23.
 const URL_LENGTH = 23;
 const EMOJI_LENGTH = 2;
 const URL = /https?:\/\/\S+/gu;
