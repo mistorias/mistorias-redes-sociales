@@ -15,7 +15,7 @@
     "propose": "node src/cli/propose.ts"
   },
   "devDependencies": {
-    "@github/markdownlint-github": "^0.8.4",
+    "@github/markdownlint-github": "^0.8.5",
     "@types/node": "^24.19.2",
     "@vitest/coverage-v8": "^5.1.1",
     "markdown-it": "^15.0.3",
