@@ -62,9 +62,20 @@ flowchart TD
    _Plantilla de red_. La plantilla de cada red sale del plan de redes sociales.
    Los huecos se llenan así:
    - `<RESUMEN_HISTORIA>`: el `summary` de la historia. Va primero.
-   - `<LINK>`: el enlace a la historia con UTM
-     (`?utm_source=<red>&utm_medium=social&utm_campaign=<slug>`), que arma el
-     script. La plantilla ya no escribe los UTM a mano.
+   - `<LINK>`: el enlace a la historia con su `utm_source`
+     (`?utm_source=<red>`), que arma el script. La plantilla ya no escribe el
+     UTM a mano. Lleva **solo `utm_source`**, a propósito:
+     - `utm_medium=social` valdría lo mismo en las tres redes, y `utm_source`
+       ya dice de qué red viene la visita.
+     - `utm_campaign=<slug>` repetiría el slug, que ya va en la ruta
+       (`/historias/<slug>/`): la analítica por página ya distingue la
+       historia. Repetirlo sumaba unos 80 caracteres y volvía el enlace largo y
+       difícil de copiar y pegar, y es el que lee la audiencia en Facebook e
+       Instagram.
+     - Es lo mismo que hacen los enlaces de compartir de mistorias-web, que
+       solo usan `utm_source`.
+     - Si algún día hace falta analizar campañas aparte de las historias, se
+       agregan entonces.
    - `<TITULO_PRIMERA_NOTICIA>`: el título de la primera noticia de la sección
      «Noticias principales» de la historia, que es el primer texto en negrita.
      El feed estándar no lo trae: mistorias-web lo agrega en su extensión
@@ -155,7 +166,10 @@ flowchart TD
    `stories/<slug>/difusion.json` (contrato en `docs/registro-de-difusion.md` de
    ese repo) y el estado `difundido` o `fallido`. Registra el texto releído de
    Buffer, que es el que salió. Si se canceló `difundir`, `registrar` no corre.
-   Un fallo no se reintenta solo: queda registrado y a la vista.
+   Un fallo no se reintenta solo: queda registrado y a la vista. El registro ya
+   no lleva `utmCampaign`: el enlace solo trae `utm_source` y ese campo no
+   tendría de dónde salir. Hasta que mistorias-web lo quite de su esquema y
+   mistorias-contenido de su contrato, `registrar` no puede abrir el PR.
 7. **Sin duplicados.** El cron no abre una propuesta si ya existe
    `difusiones/<slug>.json` o un PR abierto para ese slug; por eso una difusión
    cancelada no se vuelve a proponer sola. Para difundirla después se vuelve a
