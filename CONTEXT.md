@@ -32,9 +32,10 @@ cambios.
 **Cierre**: Lo que va después del gancho y cambia por red: la pregunta de acción
 y la invitación a leer.
 
-**Enlace con UTM**: La URL de la historia con `utm_source=<red>`,
-`utm_medium=social` y `utm_campaign=<slug>`, para que la analítica distinga de
-qué red llegó cada visita.
+**Enlace con UTM**: La URL de la historia con `utm_source=<red>`, para que la
+analítica distinga de qué red llegó cada visita. No lleva `utm_medium` ni
+`utm_campaign`: serían redundantes con la red y con el slug de la ruta, y
+alargarían el enlace (ver ADR 0003).
 
 **Propuesta de difusión**: El archivo `difusiones/<slug>.json` con los textos de
 cada red, y el PR que lo trae. Hacer disponible ese PR (merge) aprueba el texto
