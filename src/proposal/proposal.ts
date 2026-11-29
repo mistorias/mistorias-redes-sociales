@@ -8,12 +8,12 @@ import { X_MAX_LENGTH, xLength } from "./x-length.ts";
 export type Network = "facebook" | "instagram" | "x";
 
 // Las claves son las del registro de difusión de mistorias-contenido
-// (docs/registro-de-difusion.md), para que `registrar` las copie tal cual.
+// (docs/registro-de-difusion.md), para que `registrar` las copie tal cual. El
+// registro también tenía `utmCampaign`, que ya no existe: ver ADR 0003.
 export type ProposedPost = {
   readonly network: Network;
   readonly text: string;
   readonly url: string;
-  readonly utmCampaign: string;
 };
 
 export type Proposal = {
@@ -31,18 +31,20 @@ export class ProposalError extends Error {}
 
 export const proposalPath = (slug: string): string => `difusiones/${slug}.json`;
 
-const linkWithUtm = (storyUrl: string, network: Network, slug: string) => {
+// Solo `utm_source`: la red de origen es lo único que la analítica del sitio
+// necesita distinguir. `utm_medium` sería siempre «social», y `utm_campaign`
+// repetiría el slug, que ya va en la ruta de la historia y alargaría el enlace
+// (ver ADR 0003).
+const linkWithUtm = (storyUrl: string, network: Network) => {
   const url = new URL(storyUrl);
   url.searchParams.set("utm_source", network);
-  url.searchParams.set("utm_medium", "social");
-  url.searchParams.set("utm_campaign", slug);
   return url.toString();
 };
 
 const availableLine = (link: string) =>
   `🤩 Ya está disponible la última historia en ${link}`;
 
-// Facebook es la base; Instagram usa la misma plantilla con su propio UTM.
+// Facebook es la base; Instagram usa la misma plantilla con su propio `utm_source`.
 const facebookText = (
   summary: string,
   link: string,
@@ -95,8 +97,8 @@ export const buildProposal = (story: StoryFeedItem): BuiltProposal => {
 
   const { hashtags, rejected } = pickHashtags(story.themes);
   const post = (network: Network, text: (link: string) => string) => {
-    const url = linkWithUtm(story.url, network, slug);
-    return { network, text: text(url), url, utmCampaign: slug };
+    const url = linkWithUtm(story.url, network);
+    return { network, text: text(url), url };
   };
 
   const xPost = post("x", (link) => xText(story.summary, link, hashtags));
