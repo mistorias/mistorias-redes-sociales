@@ -10,6 +10,6 @@ actualizan a mano cuando cambia el contrato, en un PR.
   `https://mistorias.pe/historias.json`, que ya está publicado: si cambia el
   contrato, se reemplaza por una respuesta real recortada a una historia. El
   nombre del archivo de la imagen es ilustrativo.
-- `github.json`: respuestas de la API REST de GitHub, una por clave, reducidas a
+- `github/`: respuestas de la API REST de GitHub, una por archivo, reducidas a
   los campos que el código lee y con la forma de la documentación de GitHub. No
   son respuestas grabadas.
