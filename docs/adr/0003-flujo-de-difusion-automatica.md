@@ -168,8 +168,10 @@ flowchart TD
    Buffer, que es el que salió. Si se canceló `difundir`, `registrar` no corre.
    Un fallo no se reintenta solo: queda registrado y a la vista. El registro ya
    no lleva `utmCampaign`: el enlace solo trae `utm_source` y ese campo no
-   tendría de dónde salir. Hasta que mistorias-web lo quite de su esquema y
-   mistorias-contenido de su contrato, `registrar` no puede abrir el PR.
+   tendría de dónde salir. mistorias-web ya lo quitó de su esquema
+   ([mistorias-web#282](https://github.com/mistorias/mistorias-web/pull/282)) y
+   mistorias-contenido de su contrato
+   ([mistorias-contenido#79](https://github.com/mistorias/mistorias-contenido/pull/79)).
 7. **Sin duplicados.** El cron no abre una propuesta si ya existe
    `difusiones/<slug>.json` o un PR abierto para ese slug; por eso una difusión
    cancelada no se vuelve a proponer sola. Para difundirla después se vuelve a
