@@ -6,11 +6,14 @@ import {
   proposalPath,
 } from "../src/proposal/proposal.ts";
 
+// Datos de entrada con nombre. Lo que se espera de ellos se escribe literal en
+// cada test, sin reconstruirlo con estas constantes.
 const SLUG =
   "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo";
 const SUMMARY =
   "Al aula de Ruth, en Piura, el viento le voló una plancha, y su clase de matemática fue medir el techo con wincha y Pitágoras. La plata llega en diciembre, si todo sale bien.";
-const STORY_URL = `https://mistorias.pe/historias/${SLUG}/`;
+const STORY_URL =
+  "https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/";
 
 const story = (overrides?: Partial<StoryFeedItem>): StoryFeedItem => ({
   id: SLUG,
@@ -25,9 +28,6 @@ const story = (overrides?: Partial<StoryFeedItem>): StoryFeedItem => ({
   ...overrides,
 });
 
-const link = (network: string) =>
-  `${STORY_URL}?utm_source=${network}&utm_medium=social&utm_campaign=${SLUG}`;
-
 describe("buildProposal", () => {
   it("arma Facebook e Instagram con la misma plantilla y su propio UTM", () => {
     const { proposal } = buildProposal(story());
@@ -35,22 +35,24 @@ describe("buildProposal", () => {
     expect(proposal.posts[0]).toEqual({
       network: "facebook",
       text:
-        `${SUMMARY}\n\n` +
-        `🤩 Ya está disponible la última historia en ${link("facebook")}\n\n` +
+        "Al aula de Ruth, en Piura, el viento le voló una plancha, y su clase de matemática fue medir el techo con wincha y Pitágoras. La plata llega en diciembre, si todo sale bien.\n\n" +
+        "🤩 Ya está disponible la última historia en https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=facebook&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo\n\n" +
         "➡️ Noticia de la semana: Cuatro regiones del norte adelantan el cierre escolar por El Niño\n\n" +
         "#fenomenoElNino #infraestructuraEducativa",
-      url: link("facebook"),
-      utmCampaign: SLUG,
+      url: "https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=facebook&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+      utmCampaign:
+        "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
     });
     expect(proposal.posts[1]).toEqual({
       network: "instagram",
       text:
-        `${SUMMARY}\n\n` +
-        `🤩 Ya está disponible la última historia en ${link("instagram")}\n\n` +
+        "Al aula de Ruth, en Piura, el viento le voló una plancha, y su clase de matemática fue medir el techo con wincha y Pitágoras. La plata llega en diciembre, si todo sale bien.\n\n" +
+        "🤩 Ya está disponible la última historia en https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=instagram&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo\n\n" +
         "➡️ Noticia de la semana: Cuatro regiones del norte adelantan el cierre escolar por El Niño\n\n" +
         "#fenomenoElNino #infraestructuraEducativa",
-      url: link("instagram"),
-      utmCampaign: SLUG,
+      url: "https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=instagram&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+      utmCampaign:
+        "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
     });
   });
 
@@ -61,11 +63,12 @@ describe("buildProposal", () => {
     expect(proposal.posts[2]).toEqual({
       network: "x",
       text:
-        `${SUMMARY}\n` +
-        `🤩 Ya está disponible la última historia en ${link("x")}\n` +
+        "Al aula de Ruth, en Piura, el viento le voló una plancha, y su clase de matemática fue medir el techo con wincha y Pitágoras. La plata llega en diciembre, si todo sale bien.\n" +
+        "🤩 Ya está disponible la última historia en https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=x&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo\n" +
         "#fenomenoElNino",
-      url: link("x"),
-      utmCampaign: SLUG,
+      url: "https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=x&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+      utmCampaign:
+        "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
     });
   });
 
@@ -77,8 +80,8 @@ describe("buildProposal", () => {
     );
 
     expect(proposal.posts[2]?.text).toBe(
-      `${SUMMARY}\n` +
-        `🤩 Ya está disponible la última historia en ${link("x")}\n` +
+      "Al aula de Ruth, en Piura, el viento le voló una plancha, y su clase de matemática fue medir el techo con wincha y Pitágoras. La plata llega en diciembre, si todo sale bien.\n" +
+        "🤩 Ya está disponible la última historia en https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=x&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo\n" +
         "#piura",
     );
   });
@@ -94,8 +97,8 @@ describe("buildProposal", () => {
     );
 
     expect(proposal.posts[2]?.text).toBe(
-      `${SUMMARY}\n` +
-        `🤩 Ya está disponible la última historia en ${link("x")}`,
+      "Al aula de Ruth, en Piura, el viento le voló una plancha, y su clase de matemática fue medir el techo con wincha y Pitágoras. La plata llega en diciembre, si todo sale bien.\n" +
+        "🤩 Ya está disponible la última historia en https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=x&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
     );
   });
 
@@ -105,8 +108,8 @@ describe("buildProposal", () => {
     );
 
     expect(proposal.posts[0]?.text).toBe(
-      `${SUMMARY}\n\n` +
-        `🤩 Ya está disponible la última historia en ${link("facebook")}\n\n` +
+      "Al aula de Ruth, en Piura, el viento le voló una plancha, y su clase de matemática fue medir el techo con wincha y Pitágoras. La plata llega en diciembre, si todo sale bien.\n\n" +
+        "🤩 Ya está disponible la última historia en https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/?utm_source=facebook&utm_medium=social&utm_campaign=2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo\n\n" +
         "➡️ Noticia de la semana: Cuatro regiones del norte adelantan el cierre escolar por El Niño",
     );
     expect(rejectedThemes).toEqual(["2026"]);
@@ -115,7 +118,9 @@ describe("buildProposal", () => {
   it("guarda la imagen publicada y su texto alternativo", () => {
     const { proposal } = buildProposal(story());
 
-    expect(proposal.story).toBe(SLUG);
+    expect(proposal.story).toBe(
+      "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+    );
     expect(proposal.image).toEqual({
       url: "https://mistorias.pe/_astro/principal.abc.jpg",
       altText: "Una alumna mide el techo del aula con una wincha",
@@ -134,7 +139,7 @@ describe("buildProposal", () => {
 
     expect(build).toThrow(ProposalError);
     expect(build).toThrow(
-      `Cannot propose ${SLUG}: the feed has no image; ` +
+      "Cannot propose 2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo: the feed has no image; " +
         "the feed has no image alt text (_mistorias.imageAlt); " +
         "the feed has no lead news title (_mistorias.primeraNoticia)",
     );
@@ -142,13 +147,19 @@ describe("buildProposal", () => {
 
   it("falla si el texto de X pasa de 280 aun sin hashtags", () => {
     expect(() => buildProposal(story({ summary: "a".repeat(240) }))).toThrow(
-      `Cannot propose ${SLUG}: the X text is 308 characters long, over 280`,
+      "Cannot propose 2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo: the X text is 308 characters long, over 280",
     );
   });
 });
 
 describe("proposalPath", () => {
   it("es difusiones/<slug>.json", () => {
-    expect(proposalPath(SLUG)).toBe(`difusiones/${SLUG}.json`);
+    expect(
+      proposalPath(
+        "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+      ),
+    ).toBe(
+      "difusiones/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo.json",
+    );
   });
 });
