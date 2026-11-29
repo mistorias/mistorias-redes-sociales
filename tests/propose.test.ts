@@ -110,7 +110,7 @@ describe("proposeBroadcasts", () => {
     expect(result).toEqual({
       opened: [
         {
-          slug: SLUG,
+          slug: "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
           url: "https://github.com/mistorias/mistorias-redes-sociales/pull/22",
         },
       ],
@@ -118,12 +118,12 @@ describe("proposeBroadcasts", () => {
       failed: [],
     });
     expect(calls(github)).toEqual([
-      `GET ${REPO}/contents/${FILE}?ref=main`,
-      `GET ${REPO}/pulls?state=open&head=mistorias:${BRANCH}`,
-      `GET ${REPO}/git/ref/heads/main`,
-      `POST ${REPO}/git/refs`,
-      `PUT ${REPO}/contents/${FILE}`,
-      `POST ${REPO}/pulls`,
+      "GET /repos/mistorias/mistorias-redes-sociales/contents/difusiones/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo.json?ref=main",
+      "GET /repos/mistorias/mistorias-redes-sociales/pulls?state=open&head=mistorias:difusion/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+      "GET /repos/mistorias/mistorias-redes-sociales/git/ref/heads/main",
+      "POST /repos/mistorias/mistorias-redes-sociales/git/refs",
+      "PUT /repos/mistorias/mistorias-redes-sociales/contents/difusiones/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo.json",
+      "POST /repos/mistorias/mistorias-redes-sociales/pulls",
     ]);
   });
 
@@ -134,7 +134,7 @@ describe("proposeBroadcasts", () => {
 
     const [, , , createRef, putFile] = github.requests;
     expect(createRef?.body).toEqual({
-      ref: `refs/heads/${BRANCH}`,
+      ref: "refs/heads/difusion/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
       sha: "ef809d5c0f2b6d6a1d1f0b1f6b5b9c1e3a2d4f60",
     });
     const put = putFile?.body as {
@@ -142,12 +142,18 @@ describe("proposeBroadcasts", () => {
       branch: string;
       content: string;
     };
-    expect(put.branch).toBe(BRANCH);
-    expect(put.message).toBe(`chore(difusion): se propone difundir ${SLUG}`);
+    expect(put.branch).toBe(
+      "difusion/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+    );
+    expect(put.message).toBe(
+      "chore(difusion): se propone difundir 2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+    );
     const proposal = JSON.parse(
       Buffer.from(put.content, "base64").toString("utf8"),
     ) as { story: string; image: unknown; posts: { network: string }[] };
-    expect(proposal.story).toBe(SLUG);
+    expect(proposal.story).toBe(
+      "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+    );
     expect(proposal.image).toEqual({
       url: "https://mistorias.pe/_astro/principal.Bx3kQ9aZ_Z1abcd.jpg",
       altText:
@@ -172,12 +178,18 @@ describe("proposeBroadcasts", () => {
       body: string;
       maintainer_can_modify: boolean;
     };
-    expect(pull.title).toBe(`chore(difusion): se propone difundir ${SLUG}`);
-    expect(pull.head).toBe(BRANCH);
+    expect(pull.title).toBe(
+      "chore(difusion): se propone difundir 2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+    );
+    expect(pull.head).toBe(
+      "difusion/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+    );
     expect(pull.base).toBe("main");
     expect(pull.body).toContain("Hacer disponible (merge) este PR");
     expect(pull.body).toContain("ventana de cancelación");
-    expect(pull.body).toContain(`\`difusiones/${SLUG}.json\``);
+    expect(pull.body).toContain(
+      "`difusiones/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo.json`",
+    );
   });
 
   it("envía el token como Bearer y nunca lo devuelve en un error", async () => {
@@ -185,9 +197,11 @@ describe("proposeBroadcasts", () => {
 
     const error = await run().catch((e: unknown) => e);
 
-    expect(github.requests[0]?.headers.authorization).toBe(`Bearer ${TOKEN}`);
+    expect(github.requests[0]?.headers.authorization).toBe(
+      "Bearer ghs_token-de-prueba",
+    );
     expect(String(error)).toContain("GitHub answered HTTP 401");
-    expect(String(error)).not.toContain(TOKEN);
+    expect(String(error)).not.toContain("ghs_token-de-prueba");
   });
 
   it("no propone una historia que ya tiene difusiones/<slug>.json en main", async () => {
@@ -196,10 +210,15 @@ describe("proposeBroadcasts", () => {
     const result = await run();
 
     expect(result.skipped).toEqual([
-      { slug: SLUG, reason: "already proposed" },
+      {
+        slug: "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+        reason: "already proposed",
+      },
     ]);
     expect(result.opened).toEqual([]);
-    expect(calls(github)).toEqual([`GET ${REPO}/contents/${FILE}?ref=main`]);
+    expect(calls(github)).toEqual([
+      "GET /repos/mistorias/mistorias-redes-sociales/contents/difusiones/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo.json?ref=main",
+    ]);
   });
 
   it("no propone una historia que ya tiene un PR abierto", async () => {
@@ -208,7 +227,10 @@ describe("proposeBroadcasts", () => {
     const result = await run();
 
     expect(result.skipped).toEqual([
-      { slug: SLUG, reason: "open pull request" },
+      {
+        slug: "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+        reason: "open pull request",
+      },
     ]);
     expect(github.requests).toHaveLength(2);
   });
@@ -246,13 +268,14 @@ describe("proposeBroadcasts", () => {
 
     expect(result.failed).toEqual([
       {
-        slug: SLUG,
-        error: `Cannot propose ${SLUG}: the feed has no image`,
+        slug: "2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
+        error:
+          "Cannot propose 2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo: the feed has no image",
       },
     ]);
     expect(calls(github)).toEqual([
-      `GET ${REPO}/contents/${FILE}?ref=main`,
-      `GET ${REPO}/pulls?state=open&head=mistorias:${BRANCH}`,
+      "GET /repos/mistorias/mistorias-redes-sociales/contents/difusiones/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo.json?ref=main",
+      "GET /repos/mistorias/mistorias-redes-sociales/pulls?state=open&head=mistorias:difusion/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
     ]);
   });
 
