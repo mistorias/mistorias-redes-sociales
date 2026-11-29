@@ -53,6 +53,7 @@ jobs:
         run: pnpm propose
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
-          # Vacía, se lee el feed de producción. Sirve para apuntar al de
-          # GitHub Pages mientras mistorias.pe/historias.json devuelve 404.
+          # Opcional. Vacía, se lee el feed de producción
+          # (mistorias.pe/historias.json). Sirve para probar con otro feed, por
+          # ejemplo el de GitHub Pages.
           SITE_FEED_URL: ${{ vars.SITE_FEED_URL }}
