@@ -1,0 +1,571 @@
+{
+  "data": {
+    "posts": {
+      "edges": [
+        {
+          "node": {
+            "__typename": "Post",
+            "id": "5f0000000000000000000007",
+            "allowedActions": [
+              "viewPost",
+              "sharePostLink",
+              "copyPostLink",
+              "updatePostTags",
+              "addPostNote",
+              "duplicatePost",
+              "updateShopGridLink"
+            ],
+            "assets": [
+              {
+                "__typename": "ImageAsset",
+                "id": null,
+                "mimeType": "image/jpeg",
+                "source": "https://buffer-media-uploads.s3.amazonaws.com/5f0000000000000000000001/5f0000000000000000000008",
+                "thumbnail": "https://buffer-media-uploads.s3.amazonaws.com/5f0000000000000000000001/5f0000000000000000000008",
+                "type": "image"
+              }
+            ],
+            "author": {
+              "__typename": "Author",
+              "id": "5f0000000000000000000006",
+              "avatar": "https://example.com/avatar.png",
+              "email": "cuenta@example.com",
+              "isDeleted": false,
+              "name": "Nombre de ejemplo",
+              "urn": "urn:buffer:account:5f0000000000000000000006"
+            },
+            "channel": {
+              "__typename": "Channel",
+              "id": "5f0000000000000000000004",
+              "allowedActions": [
+                "reconnectChannel",
+                "manageIntegrations",
+                "removeChannel",
+                "backfillChannel",
+                "viewChannel",
+                "viewCapabilities",
+                "manageCapabilities",
+                "viewInsights",
+                "exportInsights",
+                "interactWithTakeaways",
+                "viewUpdates",
+                "viewPublish",
+                "readUpdates",
+                "manageUpdates",
+                "scheduleUpdates",
+                "approvePosts",
+                "managePostingSchedule",
+                "manageChannelSettings",
+                "shuffleQueue",
+                "emptyQueue",
+                "cleanQueue",
+                "deleteDrafts",
+                "viewComments",
+                "manageComments",
+                "viewDms",
+                "manageDms"
+              ],
+              "avatar": "https://example.com/avatar.png",
+              "descriptor": "Perfil de ejemplo",
+              "displayName": "Canal de ejemplo",
+              "externalLink": "https://example.com/canal",
+              "hasActiveMemberDevice": false,
+              "isDisconnected": false,
+              "isLocked": false,
+              "isNew": false,
+              "isQueuePaused": false,
+              "name": "Nombre de ejemplo",
+              "organizationId": "5f0000000000000000000001",
+              "products": [
+                "analyze",
+                "engage",
+                "publish"
+              ],
+              "scopes": [
+                "email",
+                "read_insights",
+                "pages_show_list",
+                "ads_management",
+                "ads_read",
+                "business_management",
+                "instagram_basic",
+                "instagram_manage_comments",
+                "instagram_manage_insights",
+                "instagram_content_publish",
+                "pages_read_engagement",
+                "pages_manage_metadata",
+                "pages_read_user_content",
+                "pages_manage_ads",
+                "pages_manage_posts",
+                "pages_manage_engagement",
+                "instagram_manage_engagement",
+                "public_profile"
+              ],
+              "service": "instagram",
+              "serviceId": "1000000000000000000",
+              "showTrendingTopicSuggestions": true,
+              "timezone": "Europe/Madrid",
+              "type": "business",
+              "createdAt": "2026-10-17T21:09:40.355Z",
+              "updatedAt": "2026-11-21T19:10:57.566Z"
+            },
+            "channelId": "5f0000000000000000000004",
+            "channelService": "instagram",
+            "contentItemId": "5f0000000000000000000009",
+            "dueAt": "2026-11-22T18:48:13.002Z",
+            "error": null,
+            "externalLink": "https://example.com/canal",
+            "ideaId": null,
+            "isCustomScheduled": false,
+            "metadata": {
+              "__typename": "InstagramPostMetadata",
+              "firstComment": null,
+              "isAiGenerated": false,
+              "link": null,
+              "shouldShareToFeed": true,
+              "type": "post"
+            },
+            "metrics": [
+              {
+                "__typename": "PostMetric",
+                "description": "Also called Likes on Instagram. This shows how many people reacted to your post.",
+                "name": "Reactions",
+                "type": "reactions",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "The number of comments and replies your post received. Shows when your post is starting conversations, not just getting seen.",
+                "name": "Comments",
+                "type": "comments",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+                "name": "Eng. Rate",
+                "type": "engagementRate",
+                "unit": "percentage",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many times your post was viewed. Helps you understand how much attention your content gets.",
+                "name": "Views",
+                "type": "views",
+                "unit": "count",
+                "value": 4
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+                "name": "Shares",
+                "type": "shares",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many times people saved your post. A strong signal that your content is worth revisiting.",
+                "name": "Saves",
+                "type": "saves",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "The number of new followers you gained from this post. Helps you see which content turns viewers into followers.",
+                "name": "Follows",
+                "type": "follows",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+                "name": "Reach",
+                "type": "reach",
+                "unit": "count",
+                "value": 0
+              }
+            ],
+            "metricsUpdatedAt": "2026-11-22T19:11:31.148Z",
+            "notes": [],
+            "notificationStatus": null,
+            "schedulingType": "automatic",
+            "sentAt": "2026-11-22T18:48:21.768Z",
+            "sharedNow": true,
+            "shareMode": "shareNow",
+            "status": "sent",
+            "tags": [],
+            "text": "\"La educación es el arma más poderosa que puedes usar para cambiar el mundo.\"\n\nNelson Mandela (ex presidente de Sudáfrica)\n\n¿Qué importancia crees que tiene la educación en nuestro Perú con respecto a otros aspectos como la seguridad, educación, infraestructura? ¿Cómo podríamos lidiar con los presupuestos que se quedan a veces cortos para la educación?\n\nImagen: Arquivo/ABr, CC BY 3.0 BR, via Wikimedia Commons \n\n#educacion #cambio #prioridadesNacionales",
+            "via": "buffer",
+            "createdAt": "2026-11-22T18:48:12.732Z",
+            "updatedAt": "2026-11-22T19:11:31.148Z"
+          }
+        },
+        {
+          "node": {
+            "__typename": "Post",
+            "id": "5f0000000000000000000010",
+            "allowedActions": [
+              "viewPost",
+              "sharePostLink",
+              "copyPostLink",
+              "updatePostTags",
+              "addPostNote",
+              "duplicatePost",
+              "updateShopGridLink"
+            ],
+            "assets": [
+              {
+                "__typename": "ImageAsset",
+                "id": null,
+                "mimeType": "image/jpeg",
+                "source": "https://buffer-media-uploads.s3.amazonaws.com/5f0000000000000000000001/5f0000000000000000000008",
+                "thumbnail": "https://buffer-media-uploads.s3.amazonaws.com/5f0000000000000000000001/5f0000000000000000000008",
+                "type": "image"
+              }
+            ],
+            "author": {
+              "__typename": "Author",
+              "id": "5f0000000000000000000006",
+              "avatar": "https://example.com/avatar.png",
+              "email": "cuenta@example.com",
+              "isDeleted": false,
+              "name": "Nombre de ejemplo",
+              "urn": "urn:buffer:account:5f0000000000000000000006"
+            },
+            "channel": {
+              "__typename": "Channel",
+              "id": "5f0000000000000000000003",
+              "allowedActions": [
+                "reconnectChannel",
+                "manageIntegrations",
+                "removeChannel",
+                "backfillChannel",
+                "viewChannel",
+                "viewCapabilities",
+                "manageCapabilities",
+                "viewInsights",
+                "exportInsights",
+                "interactWithTakeaways",
+                "viewUpdates",
+                "viewPublish",
+                "readUpdates",
+                "manageUpdates",
+                "scheduleUpdates",
+                "approvePosts",
+                "managePostingSchedule",
+                "manageChannelSettings",
+                "shuffleQueue",
+                "emptyQueue",
+                "cleanQueue",
+                "deleteDrafts",
+                "viewComments",
+                "manageComments",
+                "viewDms",
+                "manageDms"
+              ],
+              "avatar": "https://example.com/avatar.png",
+              "descriptor": "Perfil de ejemplo",
+              "displayName": "Canal de ejemplo",
+              "externalLink": "https://example.com/canal",
+              "hasActiveMemberDevice": false,
+              "isDisconnected": false,
+              "isLocked": false,
+              "isNew": false,
+              "isQueuePaused": false,
+              "name": "Nombre de ejemplo",
+              "organizationId": "5f0000000000000000000001",
+              "products": [
+                "analyze",
+                "publish"
+              ],
+              "scopes": [
+                "email",
+                "read_insights",
+                "pages_show_list",
+                "ads_management",
+                "ads_read",
+                "business_management",
+                "instagram_basic",
+                "instagram_manage_comments",
+                "instagram_manage_insights",
+                "instagram_content_publish",
+                "pages_read_engagement",
+                "pages_manage_metadata",
+                "pages_read_user_content",
+                "pages_manage_ads",
+                "pages_manage_posts",
+                "pages_manage_engagement",
+                "public_profile"
+              ],
+              "service": "facebook",
+              "serviceId": "1000000000000000000",
+              "showTrendingTopicSuggestions": true,
+              "timezone": "Europe/Madrid",
+              "type": "page",
+              "createdAt": "2026-10-17T21:11:58.121Z",
+              "updatedAt": "2026-10-17T21:11:58.120Z"
+            },
+            "channelId": "5f0000000000000000000003",
+            "channelService": "facebook",
+            "contentItemId": "5f0000000000000000000009",
+            "dueAt": "2026-11-22T18:48:12.999Z",
+            "error": null,
+            "externalLink": "https://example.com/canal",
+            "ideaId": null,
+            "isCustomScheduled": false,
+            "metadata": {
+              "__typename": "FacebookPostMetadata",
+              "firstComment": null,
+              "title": null,
+              "type": "post"
+            },
+            "metrics": [
+              {
+                "__typename": "PostMetric",
+                "description": "How many people reacted to your post. Includes Like, Love, Care, Haha, Wow, Sad, and Angry.",
+                "name": "Reactions",
+                "type": "reactions",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+                "name": "Comments",
+                "type": "comments",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+                "name": "Eng. Rate",
+                "type": "engagementRate",
+                "unit": "percentage",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many times your post was shown on screen. This can include multiple views by the same person. Useful for spotting how often your content gets surfaced.",
+                "name": "Impressions",
+                "type": "impressions",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many unique people saw your post. Unlike impressions, each person is only counted once. Gives you a sense of how far your content spread.",
+                "name": "Reach",
+                "type": "reach",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many times your post was shared by others. A sign your content is reaching beyond your immediate audience.",
+                "name": "Shares",
+                "type": "shares",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many times people clicked on your post or link. Shows when your content drives action beyond the channel it's on.",
+                "name": "Clicks",
+                "type": "clicks",
+                "unit": "count",
+                "value": 0
+              }
+            ],
+            "metricsUpdatedAt": "2026-11-22T18:49:20.446Z",
+            "notes": [],
+            "notificationStatus": null,
+            "schedulingType": "automatic",
+            "sentAt": "2026-11-22T18:48:16.583Z",
+            "sharedNow": true,
+            "shareMode": "shareNow",
+            "status": "sent",
+            "tags": [],
+            "text": "\"La educación es el arma más poderosa que puedes usar para cambiar el mundo.\"\n\nNelson Mandela (ex presidente de Sudáfrica)\n\n¿Qué importancia crees que tiene la educación en nuestro Perú con respecto a otros aspectos como la seguridad, educación, infraestructura? ¿Cómo podríamos lidiar con los presupuestos que se quedan a veces cortos para la educación?\n\nImagen: Arquivo/ABr, CC BY 3.0 BR, via Wikimedia Commons \n\n#educacion #cambio #prioridadesNacionales",
+            "via": "buffer",
+            "createdAt": "2026-11-22T18:48:12.734Z",
+            "updatedAt": "2026-11-22T18:49:20.446Z"
+          }
+        },
+        {
+          "node": {
+            "__typename": "Post",
+            "id": "5f0000000000000000000011",
+            "allowedActions": [
+              "viewPost",
+              "sharePostLink",
+              "copyPostLink",
+              "updatePostTags",
+              "addPostNote",
+              "duplicatePost",
+              "updateShopGridLink"
+            ],
+            "assets": [
+              {
+                "__typename": "ImageAsset",
+                "id": null,
+                "mimeType": "image/jpeg",
+                "source": "https://buffer-media-uploads.s3.amazonaws.com/5f0000000000000000000001/5f0000000000000000000008",
+                "thumbnail": "https://buffer-media-uploads.s3.amazonaws.com/5f0000000000000000000001/5f0000000000000000000008",
+                "type": "image"
+              }
+            ],
+            "author": {
+              "__typename": "Author",
+              "id": "5f0000000000000000000006",
+              "avatar": "https://example.com/avatar.png",
+              "email": "cuenta@example.com",
+              "isDeleted": false,
+              "name": "Nombre de ejemplo",
+              "urn": "urn:buffer:account:5f0000000000000000000006"
+            },
+            "channel": {
+              "__typename": "Channel",
+              "id": "5f0000000000000000000002",
+              "allowedActions": [
+                "reconnectChannel",
+                "manageIntegrations",
+                "removeChannel",
+                "backfillChannel",
+                "viewChannel",
+                "viewCapabilities",
+                "manageCapabilities",
+                "viewInsights",
+                "exportInsights",
+                "interactWithTakeaways",
+                "viewUpdates",
+                "viewPublish",
+                "readUpdates",
+                "manageUpdates",
+                "scheduleUpdates",
+                "approvePosts",
+                "managePostingSchedule",
+                "manageChannelSettings",
+                "shuffleQueue",
+                "emptyQueue",
+                "cleanQueue",
+                "deleteDrafts",
+                "viewComments",
+                "manageComments",
+                "viewDms",
+                "manageDms"
+              ],
+              "avatar": "https://example.com/avatar.png",
+              "descriptor": "Perfil de ejemplo",
+              "displayName": "Canal de ejemplo",
+              "externalLink": "https://example.com/canal",
+              "hasActiveMemberDevice": false,
+              "isDisconnected": false,
+              "isLocked": false,
+              "isNew": false,
+              "isQueuePaused": true,
+              "name": "Nombre de ejemplo",
+              "organizationId": "5f0000000000000000000001",
+              "products": [
+                "analyze",
+                "engage",
+                "publish"
+              ],
+              "scopes": [],
+              "service": "twitter",
+              "serviceId": "1000000000000000000",
+              "showTrendingTopicSuggestions": true,
+              "timezone": "Europe/Madrid",
+              "type": "profile",
+              "createdAt": "2026-10-17T21:13:49.751Z",
+              "updatedAt": "2026-10-17T21:13:49.750Z"
+            },
+            "channelId": "5f0000000000000000000002",
+            "channelService": "twitter",
+            "contentItemId": "5f0000000000000000000009",
+            "dueAt": "2026-11-22T18:48:13.004Z",
+            "error": null,
+            "externalLink": "https://example.com/canal",
+            "ideaId": null,
+            "isCustomScheduled": false,
+            "metadata": {
+              "__typename": "TwitterPostMetadata",
+              "isAiGenerated": false,
+              "threadCount": 2,
+              "type": "post"
+            },
+            "metrics": [
+              {
+                "__typename": "PostMetric",
+                "description": "Also called Likes on X. This shows how many people reacted to your post.",
+                "name": "Reactions",
+                "type": "reactions",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+                "name": "Comments",
+                "type": "comments",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+                "name": "Eng. Rate",
+                "type": "engagementRate",
+                "unit": "percentage",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "Also called Retweets on X. This shows how many times your post was reposted by others. A sign your content is reaching beyond your immediate audience.",
+                "name": "Reposts",
+                "type": "reposts",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many times your post was shown on screen. This can include multiple views by the same person. Useful for spotting how often your content gets surfaced.",
+                "name": "Impressions",
+                "type": "impressions",
+                "unit": "count",
+                "value": 0
+              },
+              {
+                "__typename": "PostMetric",
+                "description": "How many times people clicked on your post or link. Shows when your content drives action beyond the channel it's on.",
+                "name": "Clicks",
+                "type": "clicks",
+                "unit": "count",
+                "value": 0
+              }
+            ],
+            "metricsUpdatedAt": "2026-11-22T18:48:23.308Z",
+            "notes": [],
+            "notificationStatus": null,
+            "schedulingType": "automatic",
+            "sentAt": "2026-11-22T18:48:14.388Z",
+            "sharedNow": true,
+            "shareMode": "shareNow",
+            "status": "sent",
+            "tags": [],
+            "text": "\"La educación es el arma más poderosa que puedes usar para cambiar el mundo.\" Nelson Mandela.\n¿Qué importancia crees que tiene la educación en nuestro Perú con respecto a otros aspectos como la seguridad, salud, infraestructura? ¿Cómo podríamos lidiar mejor con los presupuestos?",
+            "via": "buffer",
+            "createdAt": "2026-11-22T18:48:12.736Z",
+            "updatedAt": "2026-11-22T18:48:23.308Z"
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "data": {
+    "post": {
+      "__typename": "Post",
+      "id": "5f0000000000000000000005",
+      "allowedActions": [
+        "publishPostNow",
+        "updatePost",
+        "movePostToDraft",
+        "publishPostNext",
+        "updatePostSchedule",
+        "removePostScheduledTime",
+        "updatePostTags",
+        "addPostNote",
+        "duplicatePost",
+        "deletePost",
+        "updateShopGridLink",
+        "createPostRecurrence"
+      ],
+      "assets": [],
+      "author": {
+        "__typename": "Author",
+        "id": "5f0000000000000000000006",
+        "avatar": "https://example.com/avatar.png",
+        "email": "cuenta@example.com",
+        "isDeleted": false,
+        "name": "Nombre de ejemplo",
+        "urn": "urn:buffer:account:5f0000000000000000000006"
+      },
+      "channel": {
+        "__typename": "Channel",
+        "id": "5f0000000000000000000002",
+        "allowedActions": [
+          "reconnectChannel",
+          "manageIntegrations",
+          "removeChannel",
+          "backfillChannel",
+          "viewChannel",
+          "viewCapabilities",
+          "manageCapabilities",
+          "viewInsights",
+          "exportInsights",
+          "interactWithTakeaways",
+          "viewUpdates",
+          "viewPublish",
+          "readUpdates",
+          "manageUpdates",
+          "scheduleUpdates",
+          "approvePosts",
+          "managePostingSchedule",
+          "manageChannelSettings",
+          "shuffleQueue",
+          "emptyQueue",
+          "cleanQueue",
+          "deleteDrafts",
+          "viewComments",
+          "manageComments",
+          "viewDms",
+          "manageDms"
+        ],
+        "avatar": "https://example.com/avatar.png",
+        "descriptor": "Perfil de ejemplo",
+        "displayName": "Canal de ejemplo",
+        "externalLink": "https://example.com/canal",
+        "hasActiveMemberDevice": false,
+        "isDisconnected": false,
+        "isLocked": false,
+        "isNew": false,
+        "isQueuePaused": true,
+        "name": "Nombre de ejemplo",
+        "organizationId": "5f0000000000000000000001",
+        "products": [
+          "analyze",
+          "engage",
+          "publish"
+        ],
+        "scopes": [],
+        "service": "twitter",
+        "serviceId": "1000000000000000000",
+        "showTrendingTopicSuggestions": true,
+        "timezone": "Europe/Madrid",
+        "type": "profile",
+        "createdAt": "2026-10-17T21:13:49.751Z",
+        "updatedAt": "2026-10-17T21:13:49.750Z"
+      },
+      "channelId": "5f0000000000000000000002",
+      "channelService": "twitter",
+      "contentItemId": null,
+      "dueAt": "2026-12-22T23:18:35.695Z",
+      "error": null,
+      "externalLink": null,
+      "ideaId": null,
+      "isCustomScheduled": true,
+      "metadata": {
+        "__typename": "TwitterPostMetadata",
+        "isAiGenerated": false,
+        "threadCount": 0,
+        "type": "post"
+      },
+      "metrics": [
+        {
+          "__typename": "PostMetric",
+          "description": "Also called Likes on X. This shows how many people reacted to your post.",
+          "name": "Reactions",
+          "type": "reactions",
+          "unit": "count",
+          "value": 0
+        },
+        {
+          "__typename": "PostMetric",
+          "description": "The number of comments your post received. Shows when your post is starting conversations, not just getting seen.",
+          "name": "Comments",
+          "type": "comments",
+          "unit": "count",
+          "value": 0
+        },
+        {
+          "__typename": "PostMetric",
+          "description": "The percentage of people who interacted with your post compared to how many saw it. Balances views and actions to show how compelling your posts are.",
+          "name": "Eng. Rate",
+          "type": "engagementRate",
+          "unit": "percentage",
+          "value": 0
+        },
+        {
+          "__typename": "PostMetric",
+          "description": "Also called Retweets on X. This shows how many times your post was reposted by others. A sign your content is reaching beyond your immediate audience.",
+          "name": "Reposts",
+          "type": "reposts",
+          "unit": "count",
+          "value": 0
+        },
+        {
+          "__typename": "PostMetric",
+          "description": "How many times your post was shown on screen. This can include multiple views by the same person. Useful for spotting how often your content gets surfaced.",
+          "name": "Impressions",
+          "type": "impressions",
+          "unit": "count",
+          "value": 0
+        },
+        {
+          "__typename": "PostMetric",
+          "description": "How many times people clicked on your post or link. Shows when your content drives action beyond the channel it's on.",
+          "name": "Clicks",
+          "type": "clicks",
+          "unit": "count",
+          "value": 0
+        }
+      ],
+      "metricsUpdatedAt": "2026-11-22T23:18:35.482Z",
+      "notes": [],
+      "notificationStatus": null,
+      "schedulingType": "automatic",
+      "sentAt": null,
+      "sharedNow": false,
+      "shareMode": "customScheduled",
+      "status": "scheduled",
+      "tags": [],
+      "text": "[Prueba interna de Mistorias — no publicar] Spike #11. Si ves esto en la cola de Buffer, bórralo.",
+      "via": "buffer",
+      "createdAt": "2026-11-22T23:18:35.477Z",
+      "updatedAt": "2026-11-22T23:18:35.893Z"
+    }
+  }
+}

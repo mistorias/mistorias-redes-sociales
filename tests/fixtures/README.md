@@ -13,3 +13,13 @@ actualizan a mano cuando cambia el contrato, en un PR.
 - `github/`: respuestas de la API REST de GitHub, una por archivo, reducidas a
   los campos que el código lee y con la forma de la documentación de GitHub. No
   son respuestas grabadas.
+- `buffer/`: respuestas de la API GraphQL de Buffer, una por archivo. Salen de
+  las respuestas reales del spike #11, con la forma completa que Buffer
+  devolvió, pero con los datos de la cuenta cambiados: ids por otros inventados,
+  y correo, nombre de la cuenta, de la organización y de los canales, enlaces a
+  las redes y avatares por valores de ejemplo. Cada archivo es el cuerpo de la
+  respuesta, salvo `rate-limited.json`, que guarda también el estado y las
+  cabeceras porque `retry-after` es lo que el código lee en el 429.
+  `posts-sent.json` conserva el texto de posts que ya se publicaron. Aún no hay
+  respuestas reales de los estados `error`, `sending` y `needs_approval` (issue
+  #13).

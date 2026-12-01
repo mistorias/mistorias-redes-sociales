@@ -1,0 +1,36 @@
+{
+  "data": {
+    "channels": [
+      {
+        "id": "5f0000000000000000000002",
+        "service": "twitter",
+        "displayName": "Canal de ejemplo",
+        "linkShortening": {
+          "isEnabled": true,
+          "config": {
+            "domain": "buff.ly",
+            "name": "buff.ly"
+          }
+        }
+      },
+      {
+        "id": "5f0000000000000000000003",
+        "service": "facebook",
+        "displayName": "Canal de ejemplo",
+        "linkShortening": {
+          "isEnabled": false,
+          "config": null
+        }
+      },
+      {
+        "id": "5f0000000000000000000004",
+        "service": "instagram",
+        "displayName": "Canal de ejemplo",
+        "linkShortening": {
+          "isEnabled": false,
+          "config": null
+        }
+      }
+    ]
+  }
+}
