@@ -1,14 +1,14 @@
 // Job `proponer` (ADR 0003, paso 2): lee el feed y abre un PR de propuesta de
 // difusión por cada historia publicada que todavía no tiene una.
 
-import { readStoryFeed } from "../feed/story-feed.ts";
-import type { GitHubClient } from "../github/client.ts";
+import type { Story } from "../domain/story.ts";
+import type { GitHubClient, StoryFeed } from "./ports.ts";
 import {
   ProposalError,
   buildProposal,
   proposalPath,
   type BuiltProposal,
-} from "../proposal/proposal.ts";
+} from "../domain/proposal/proposal.ts";
 
 // Las historias publicadas antes de este día no se proponen: la primera
 // difusión del flujo es la del 1 de diciembre de 2026. El feed trae todas las
@@ -25,7 +25,7 @@ export type ProposeResult = {
 };
 
 export type ProposeOptions = {
-  readonly feedUrl: string;
+  readonly readStories: StoryFeed;
   readonly since: string;
   readonly github: GitHubClient;
 };
@@ -74,7 +74,7 @@ type Outcome =
 
 const proposeStory = async (
   github: GitHubClient,
-  story: Parameters<typeof buildProposal>[0],
+  story: Story,
 ): Promise<Outcome> => {
   const slug = story.id;
   const path = proposalPath(slug);
@@ -117,11 +117,11 @@ const proposeStory = async (
 };
 
 export const proposeBroadcasts = async ({
-  feedUrl,
+  readStories,
   since,
   github,
 }: ProposeOptions): Promise<ProposeResult> => {
-  const stories = await readStoryFeed(feedUrl);
+  const stories = await readStories();
   const sinceTime = Date.parse(since);
   const candidates = stories.filter(
     (story) => Date.parse(story.datePublished) >= sinceTime,

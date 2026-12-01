@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { createGitHubClient } from "../src/github/client.ts";
-import { proposeBroadcasts } from "../src/jobs/propose.ts";
+import { readStoryFeed } from "../src/infrastructure/feed/story-feed.ts";
+import { createGitHubClient } from "../src/infrastructure/github/client.ts";
+import { proposeBroadcasts } from "../src/application/propose.ts";
 import {
   startFakeServer,
   type FakeResponse,
@@ -86,7 +87,7 @@ const setUp = async (
   const github = await start(gitHubHandler(state));
   const run = () =>
     proposeBroadcasts({
-      feedUrl: `${feedServer.url}/historias.json`,
+      readStories: () => readStoryFeed(`${feedServer.url}/historias.json`),
       since,
       github: createGitHubClient({
         apiUrl: github.url,

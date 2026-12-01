@@ -7,9 +7,9 @@ import {
   listChannels,
   listOrganizations,
   scheduleDraft,
-} from "../src/buffer/operations.ts";
-import { UnsafeOperationError } from "../src/buffer/errors.ts";
-import type { Operation } from "../src/buffer/graphql-operation.ts";
+} from "../src/infrastructure/buffer/operations.ts";
+import { UnsafeOperationError } from "../src/infrastructure/buffer/errors.ts";
+import type { Operation } from "../src/infrastructure/buffer/graphql-operation.ts";
 
 const DUE_AT = "2026-12-01T15:02:00.000Z";
 

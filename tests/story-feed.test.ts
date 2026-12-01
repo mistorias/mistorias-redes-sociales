@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { readStoryFeed } from "../src/feed/story-feed.ts";
+import { readStoryFeed } from "../src/infrastructure/feed/story-feed.ts";
 import { startFakeServer, type FakeServer } from "./support/fake-server.ts";
 
 const FEED = JSON.parse(

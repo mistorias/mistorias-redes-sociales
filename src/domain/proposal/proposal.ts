@@ -1,7 +1,7 @@
 // Propuesta de difusión: el texto de cada red armado desde el feed, sin IA
 // (ADR 0003). Queda en `difusiones/<slug>.json` y se revisa en su PR.
 
-import type { StoryFeedItem } from "../feed/story-feed.ts";
+import type { Story } from "../story.ts";
 import { pickHashtags } from "./hashtags.ts";
 import { X_MAX_LENGTH, xLength } from "./x-length.ts";
 
@@ -75,7 +75,7 @@ const xText = (
   return fitting.length > 0 ? `${base}\n${fitting.join(" ")}` : base;
 };
 
-const missingData = (story: StoryFeedItem): readonly string[] => [
+const missingData = (story: Story): readonly string[] => [
   ...(story.image ? [] : ["the feed has no image"]),
   ...(story.imageAlt
     ? []
@@ -85,7 +85,7 @@ const missingData = (story: StoryFeedItem): readonly string[] => [
     : ["the feed has no lead news title (_mistorias.primeraNoticia)"]),
 ];
 
-export const buildProposal = (story: StoryFeedItem): BuiltProposal => {
+export const buildProposal = (story: Story): BuiltProposal => {
   const slug = story.id;
   const problems = missingData(story);
   const { image, imageAlt, leadNewsTitle } = story;
