@@ -65,6 +65,18 @@ Ese código sigue los mismos principios de mistorias-web:
    - La lógica de negocio central es independiente de la librería HTTP o del SDK
      que se use para llamar a Buffer
    - Diseñado para ser testeable
+   - El código se organiza en capas, y cada carpeta de `src/` es una:
+     - `domain/`: las reglas del negocio, funciones puras sin red ni librerías
+       de transporte (la historia, el texto de cada red, los hashtags, el conteo
+       de X).
+     - `application/`: los casos de uso (los jobs) y los puertos, los tipos de
+       lo que necesitan del exterior (`ports.ts`).
+     - `infrastructure/`: los adaptadores que implementan esos puertos y hablan
+       con Buffer, GitHub y el feed del sitio.
+     - `cli/`: los puntos de entrada, que leen el entorno y arman las piezas.
+   - La regla es que `domain/` no importa de ninguna otra capa, y `application/`
+     no importa de `infrastructure/`. Los tests viven en `tests/`, sin repetir
+     las carpetas.
 
 4. **Alta Cohesión, Bajo Acoplamiento**
    - La funcionalidad relacionada se agrupa junta
