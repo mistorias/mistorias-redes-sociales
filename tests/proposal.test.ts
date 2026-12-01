@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { StoryFeedItem } from "../src/infrastructure/feed/story-feed.ts";
+import type { Story } from "../src/domain/story.ts";
 import {
   ProposalError,
   buildProposal,
@@ -15,7 +15,7 @@ const SUMMARY =
 const STORY_URL =
   "https://mistorias.pe/historias/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo/";
 
-const story = (overrides?: Partial<StoryFeedItem>): StoryFeedItem => ({
+const story = (overrides?: Partial<Story>): Story => ({
   id: SLUG,
   url: STORY_URL,
   summary: SUMMARY,

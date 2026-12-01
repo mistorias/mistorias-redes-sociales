@@ -3,6 +3,7 @@
 // (ADR 0003). El contrato lo fija el ADR 0033 de mistorias-web.
 
 import { z } from "zod";
+import type { Story } from "../../domain/story.ts";
 
 export const DEFAULT_STORY_FEED_URL = "https://mistorias.pe/historias.json";
 
@@ -25,20 +26,7 @@ const FeedItemSchema = z.object({
 
 const FeedSchema = z.object({ items: z.array(FeedItemSchema) });
 
-export type StoryFeedItem = {
-  readonly id: string;
-  readonly url: string;
-  readonly summary: string;
-  readonly datePublished: string;
-  readonly image: string | undefined;
-  readonly imageAlt: string | undefined;
-  readonly leadNewsTitle: string | undefined;
-  readonly themes: readonly string[];
-};
-
-const toStoryFeedItem = (
-  item: z.infer<typeof FeedItemSchema>,
-): StoryFeedItem => ({
+const toStory = (item: z.infer<typeof FeedItemSchema>): Story => ({
   id: item.id,
   url: item.url,
   summary: item.summary,
@@ -49,9 +37,7 @@ const toStoryFeedItem = (
   themes: item.tags,
 });
 
-export const readStoryFeed = async (
-  url: string,
-): Promise<readonly StoryFeedItem[]> => {
+export const readStoryFeed = async (url: string): Promise<readonly Story[]> => {
   const response = await fetch(url, {
     headers: { accept: "application/feed+json, application/json" },
   });
@@ -72,5 +58,5 @@ export const readStoryFeed = async (
       `The story feed ${url} has an unexpected shape: ${z.prettifyError(parsed.error)}`,
     );
   }
-  return parsed.data.items.map(toStoryFeedItem);
+  return parsed.data.items.map(toStory);
 };
