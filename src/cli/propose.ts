@@ -1,7 +1,10 @@
 // Punto de entrada del job `proponer`. Solo lee el entorno y llama al job;
 // la lógica y sus tests están en src/application/propose.ts.
 
-import { DEFAULT_STORY_FEED_URL } from "../infrastructure/feed/story-feed.ts";
+import {
+  DEFAULT_STORY_FEED_URL,
+  readStoryFeed,
+} from "../infrastructure/feed/story-feed.ts";
 import { createGitHubClient } from "../infrastructure/github/client.ts";
 import { BROADCAST_SINCE, proposeBroadcasts } from "../application/propose.ts";
 
@@ -12,7 +15,8 @@ const required = (name: string): string => {
 };
 
 const result = await proposeBroadcasts({
-  feedUrl: process.env.SITE_FEED_URL || DEFAULT_STORY_FEED_URL,
+  readStories: () =>
+    readStoryFeed(process.env.SITE_FEED_URL || DEFAULT_STORY_FEED_URL),
   since: BROADCAST_SINCE,
   github: createGitHubClient({
     apiUrl: process.env.GITHUB_API_URL || "https://api.github.com",

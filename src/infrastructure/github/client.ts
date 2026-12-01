@@ -3,34 +3,13 @@
 // **propuestas** (ADR 0004); nunca aparece en un error.
 
 import { z } from "zod";
+import type { GitHubClient, PullRequest } from "../../application/ports.ts";
 
 export type GitHubConfig = {
   readonly apiUrl: string;
   readonly token: string;
   // `owner/repo`, como lo da `GITHUB_REPOSITORY` en Actions.
   readonly repository: string;
-};
-
-export type PullRequest = { readonly number: number; readonly url: string };
-
-export type GitHubClient = {
-  readonly owner: string;
-  fileExists: (path: string, ref: string) => Promise<boolean>;
-  hasOpenPullRequest: (branch: string) => Promise<boolean>;
-  branchSha: (branch: string) => Promise<string>;
-  createOrResetBranch: (branch: string, sha: string) => Promise<void>;
-  createFile: (file: {
-    path: string;
-    branch: string;
-    content: string;
-    message: string;
-  }) => Promise<void>;
-  createPullRequest: (pull: {
-    title: string;
-    head: string;
-    base: string;
-    body: string;
-  }) => Promise<PullRequest>;
 };
 
 export class GitHubError extends Error {}
