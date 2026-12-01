@@ -1,0 +1,19 @@
+{
+  "status": 429,
+  "headers": {
+    "retry-after": "845",
+    "ratelimit": "\"15m\"; r=0; t=845",
+    "ratelimit-policy": "\"15m\"; q=150; w=900; pk=:ZWplbXBsbw==:"
+  },
+  "body": {
+    "errors": [
+      {
+        "message": "Too many requests from this client. Please try again later. You can raise your Buffer API limit: https://publish.buffer.com/settings/api?cta=publicApi-rateLimit-hint-upgrade-1&upgradePathName=apiRateLimit-upgrade",
+        "extensions": {
+          "code": "RATE_LIMIT_EXCEEDED",
+          "window": "15m"
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "data": {
+    "deletePost": {
+      "__typename": "DeletePostSuccess",
+      "id": "5f0000000000000000000005"
+    }
+  }
+}

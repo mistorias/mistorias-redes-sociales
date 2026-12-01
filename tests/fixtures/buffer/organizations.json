@@ -1,0 +1,12 @@
+{
+  "data": {
+    "account": {
+      "organizations": [
+        {
+          "id": "5f0000000000000000000001",
+          "name": "Organización de ejemplo"
+        }
+      ]
+    }
+  }
+}
