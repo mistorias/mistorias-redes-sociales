@@ -3,8 +3,15 @@
 // llave solo en la cabecera: nunca aparece en un error (ADR 0004).
 
 import { z } from "zod";
+import { ChannelsSchema, OrganizationsSchema } from "./account.ts";
+import type {
+  BufferClient,
+  BufferConfig,
+  ReadOnlyBufferClient,
+  Transport,
+} from "./client-contract.ts";
+import { BufferError, UnsafeOperationError } from "./errors.ts";
 import {
-  UnsafeOperationError,
   assertAllowed,
   createDraft,
   deletePost,
@@ -12,91 +19,20 @@ import {
   listChannels,
   listOrganizations,
   scheduleDraft,
-  type Operation,
-  type PostImage,
-  type Service,
 } from "./operations.ts";
-
-export type BufferConfig = {
-  readonly apiUrl: string;
-  readonly apiKey: string;
-};
-
-export class BufferError extends Error {}
-
-const PostStatus = z.enum([
-  "draft",
-  "scheduled",
-  "sending",
-  "sent",
-  "error",
-  "needs_approval",
-]);
-
-const PostSchema = z
-  .object({
-    id: z.string().min(1),
-    status: PostStatus,
-    text: z.string(),
-    dueAt: z.string().nullable(),
-    sentAt: z.string().nullable(),
-    error: z.object({ message: z.string() }).nullable(),
-    channelId: z.string().min(1),
-    channelService: z.string(),
-  })
-  .transform(({ error, ...post }) => ({
-    ...post,
-    errorMessage: error?.message ?? null,
-  }));
-
-export type BufferPost = z.output<typeof PostSchema>;
-
-const OrganizationsSchema = z.object({
-  account: z.object({
-    organizations: z.array(z.object({ id: z.string(), name: z.string() })),
-  }),
-});
-
-const ChannelsSchema = z.object({
-  channels: z.array(
-    z.object({
-      id: z.string(),
-      service: z.string(),
-      isDisconnected: z.boolean(),
-      isLocked: z.boolean(),
-    }),
-  ),
-});
-
-export type BufferOrganization = z.output<
-  typeof OrganizationsSchema
->["account"]["organizations"][number];
-
-export type BufferChannel = z.output<typeof ChannelsSchema>["channels"][number];
-
-// Las mutaciones de posts devuelven el post, o un objeto con el mensaje de
-// Buffer cuando las rechaza.
-const rejection = z.object({ message: z.string() });
-const CreatePostSchema = z.object({
-  createPost: z.union([z.object({ post: PostSchema }), rejection]),
-});
-const EditPostSchema = z.object({
-  editPost: z.union([z.object({ post: PostSchema }), rejection]),
-});
-
-const GetPostSchema = z.object({ post: PostSchema });
-const DeletePostSchema = z.object({
-  deletePost: z.union([z.object({ id: z.string() }), rejection]),
-});
+import type { BufferPost } from "./post.ts";
+import {
+  CreatePostSchema,
+  DeletePostSchema,
+  EditPostSchema,
+  GetPostSchema,
+  type Rejection,
+} from "./responses.ts";
 
 const BodySchema = z.object({
   data: z.unknown().optional(),
   errors: z.array(z.object({ message: z.string() })).optional(),
 });
-
-type Transport = {
-  readonly send: <T>(operation: Operation, schema: z.ZodType<T>) => Promise<T>;
-};
 
 export const createTransport = ({
   apiUrl,
@@ -153,8 +89,6 @@ export const createTransport = ({
   },
 });
 
-type Rejection = { readonly message: string };
-
 // Si Buffer rechaza la mutación, el mensaje es el suyo.
 const rejected = (name: string, { message }: Rejection) =>
   new BufferError(`Buffer rejected ${name}: ${message}`);
@@ -165,28 +99,6 @@ const postOrReject = (
 ): BufferPost => {
   if ("post" in result) return result.post;
   throw rejected(name, result);
-};
-
-export type ReadOnlyBufferClient = {
-  listOrganizations: () => Promise<readonly BufferOrganization[]>;
-  listChannels: (organizationId: string) => Promise<readonly BufferChannel[]>;
-  getPost: (id: string) => Promise<BufferPost>;
-};
-
-export type BufferClient = ReadOnlyBufferClient & {
-  createDraft: (draft: {
-    channelId: string;
-    service: Service;
-    text: string;
-    dueAt: string;
-    image: PostImage;
-  }) => Promise<BufferPost>;
-  scheduleDraft: (draft: {
-    id: string;
-    text: string;
-    dueAt: string;
-  }) => Promise<BufferPost>;
-  deletePost: (id: string) => Promise<void>;
 };
 
 const readsWith = ({ send }: Transport): ReadOnlyBufferClient => ({

@@ -3,18 +3,9 @@
 // constructor para publicar ya, para el próximo hueco de la cola ni para
 // agendar sin hora fija, así que ningún llamador puede pedirlos.
 
-export type Operation = {
-  readonly kind: "query" | "mutation";
-  readonly name: string;
-  readonly query: string;
-  readonly variables: Readonly<Record<string, unknown>>;
-};
-
-export type Service = "twitter" | "facebook" | "instagram";
-
-export type PostImage = { readonly url: string; readonly altText: string };
-
-export class UnsafeOperationError extends Error {}
+import { UnsafeOperationError } from "./errors.ts";
+import type { DraftSchedule, NewDraft, Service } from "./draft.ts";
+import type { Operation } from "./graphql-operation.ts";
 
 // Lo que el código lee de un post; pedir menos hace más corto lo que Buffer
 // devuelve y lo que hay que validar.
@@ -59,13 +50,7 @@ const metadataFor = (service: Service): Record<string, unknown> => {
   }
 };
 
-export const createDraft = (draft: {
-  readonly channelId: string;
-  readonly service: Service;
-  readonly text: string;
-  readonly dueAt: string;
-  readonly image: PostImage;
-}): Operation => ({
+export const createDraft = (draft: NewDraft): Operation => ({
   kind: "mutation",
   name: "CreateDraft",
   query: `mutation CreateDraft($input: CreatePostInput!) {
@@ -93,11 +78,7 @@ export const createDraft = (draft: {
 });
 
 // Un borrador pasa a agendado con `editPost` y conserva su id (issue #13).
-export const scheduleDraft = (draft: {
-  readonly id: string;
-  readonly text: string;
-  readonly dueAt: string;
-}): Operation => ({
+export const scheduleDraft = (draft: DraftSchedule): Operation => ({
   kind: "mutation",
   name: "ScheduleDraft",
   query: `mutation ScheduleDraft($input: EditPostInput!) {

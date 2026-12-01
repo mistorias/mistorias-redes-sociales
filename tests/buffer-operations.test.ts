@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  UnsafeOperationError,
   assertAllowed,
   createDraft,
   deletePost,
@@ -8,8 +7,9 @@ import {
   listChannels,
   listOrganizations,
   scheduleDraft,
-  type Operation,
 } from "../src/buffer/operations.ts";
+import { UnsafeOperationError } from "../src/buffer/errors.ts";
+import type { Operation } from "../src/buffer/graphql-operation.ts";
 
 const DUE_AT = "2026-12-01T15:02:00.000Z";
 

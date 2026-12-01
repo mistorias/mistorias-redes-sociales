@@ -1,13 +1,14 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { afterEach, describe, expect, it } from "vitest";
+import { BufferError } from "../src/buffer/errors.ts";
 import {
-  BufferError,
   createBufferClient,
   createReadOnlyBufferClient,
   createTransport,
 } from "../src/buffer/client.ts";
-import { UnsafeOperationError, deletePost } from "../src/buffer/operations.ts";
+import { UnsafeOperationError } from "../src/buffer/errors.ts";
+import { deletePost } from "../src/buffer/operations.ts";
 import {
   startFakeServer,
   type FakeResponse,
