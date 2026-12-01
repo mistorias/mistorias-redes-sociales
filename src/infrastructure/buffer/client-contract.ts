@@ -3,7 +3,7 @@
 // y no expone ninguna mutación.
 
 import type { z } from "zod";
-import type { BufferChannel, BufferOrganization } from "./account.ts";
+import type { BufferChannel } from "./account.ts";
 import type { DraftSchedule, NewDraft } from "./draft.ts";
 import type { Operation } from "./graphql-operation.ts";
 import type { BufferPost } from "./post.ts";
@@ -20,7 +20,6 @@ export type Transport = {
 };
 
 export type ReadOnlyBufferClient = {
-  listOrganizations: () => Promise<readonly BufferOrganization[]>;
   listChannels: (organizationId: string) => Promise<readonly BufferChannel[]>;
   getPost: (id: string) => Promise<BufferPost>;
 };

@@ -5,7 +5,6 @@ import {
   deletePost,
   getPost,
   listChannels,
-  listOrganizations,
   scheduleDraft,
 } from "../src/infrastructure/buffer/operations.ts";
 import { UnsafeOperationError } from "../src/infrastructure/buffer/errors.ts";
@@ -14,14 +13,6 @@ import type { Operation } from "../src/infrastructure/buffer/graphql-operation.t
 const DUE_AT = "2026-12-01T15:02:00.000Z";
 
 describe("las operaciones de lectura", () => {
-  it("listan las organizaciones de la cuenta", () => {
-    const operation = listOrganizations();
-
-    expect(operation.kind).toBe("query");
-    expect(operation.name).toBe("ListOrganizations");
-    expect(operation.variables).toEqual({});
-  });
-
   it("listan los canales de una organización", () => {
     const operation = listChannels("org-1");
 
@@ -130,7 +121,6 @@ describe("borrar un post", () => {
 
 describe("assertAllowed", () => {
   const allowed: readonly Operation[] = [
-    listOrganizations(),
     listChannels("org-1"),
     getPost("post-1"),
     createDraft({

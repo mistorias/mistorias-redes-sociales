@@ -1,12 +1,6 @@
-// La organización y los canales de la cuenta de Buffer.
+// Los canales (redes conectadas) de la organización de Buffer.
 
 import { z } from "zod";
-
-export const OrganizationsSchema = z.object({
-  account: z.object({
-    organizations: z.array(z.object({ id: z.string(), name: z.string() })),
-  }),
-});
 
 export const ChannelsSchema = z.object({
   channels: z.array(
@@ -18,9 +12,5 @@ export const ChannelsSchema = z.object({
     }),
   ),
 });
-
-export type BufferOrganization = z.output<
-  typeof OrganizationsSchema
->["account"]["organizations"][number];
 
 export type BufferChannel = z.output<typeof ChannelsSchema>["channels"][number];
