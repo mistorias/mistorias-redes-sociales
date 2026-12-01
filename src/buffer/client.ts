@@ -10,7 +10,11 @@ import type {
   ReadOnlyBufferClient,
   Transport,
 } from "./client-contract.ts";
-import { BufferError, UnsafeOperationError } from "./errors.ts";
+import {
+  BufferError,
+  RateLimitedError,
+  UnsafeOperationError,
+} from "./errors.ts";
 import {
   assertAllowed,
   createDraft,
@@ -21,6 +25,7 @@ import {
   scheduleDraft,
 } from "./operations.ts";
 import type { BufferPost } from "./post.ts";
+import { DEFAULT_RATE_LIMIT, parseRetryAfter } from "./rate-limit.ts";
 import {
   CreatePostSchema,
   DeletePostSchema,
@@ -37,6 +42,7 @@ const BodySchema = z.object({
 export const createTransport = ({
   apiUrl,
   apiKey,
+  rateLimit = DEFAULT_RATE_LIMIT,
   readOnly,
 }: BufferConfig & { readonly readOnly: boolean }): Transport => ({
   send: async (operation, schema) => {
@@ -47,17 +53,36 @@ export const createTransport = ({
       );
     }
     const name = operation.name;
-    const response = await fetch(apiUrl, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({
-        query: operation.query,
-        variables: operation.variables,
-      }),
+    const requestBody = JSON.stringify({
+      query: operation.query,
+      variables: operation.variables,
     });
+    const post = () =>
+      fetch(apiUrl, {
+        method: "POST",
+        headers: {
+          "content-type": "application/json",
+          authorization: `Bearer ${apiKey}`,
+        },
+        body: requestBody,
+      });
+    // Un 429 es un rechazo antes de ejecutar nada, así que reintentar una
+    // mutación no la duplica.
+    const attempt = async (retriesLeft: number): Promise<Response> => {
+      const answer = await post();
+      if (answer.status !== 429) return answer;
+      const retryAfter = parseRetryAfter(answer.headers.get("retry-after"));
+      if (
+        retryAfter === null ||
+        retryAfter > rateLimit.maxWaitSeconds ||
+        retriesLeft === 0
+      ) {
+        throw new RateLimitedError(name, retryAfter);
+      }
+      await rateLimit.sleep(retryAfter * 1000);
+      return attempt(retriesLeft - 1);
+    };
+    const response = await attempt(rateLimit.maxRetries);
     if (!response.ok) {
       throw new BufferError(
         `Buffer answered HTTP ${response.status} to ${name}`,
