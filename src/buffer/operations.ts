@@ -34,7 +34,7 @@ export const listChannels = (organizationId: string): Operation => ({
   kind: "query",
   name: "ListChannels",
   query: `query ListChannels($input: ChannelsInput!) {
-  channels(input: $input) { id service isDisconnected isLocked linkShortening { isEnabled } }
+  channels(input: $input) { id service isDisconnected isLocked }
 }`,
   variables: { input: { organizationId } },
 });

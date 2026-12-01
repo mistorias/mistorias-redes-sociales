@@ -29,6 +29,12 @@ describe("las operaciones de lectura", () => {
     expect(operation.variables).toEqual({ input: { organizationId: "org-1" } });
   });
 
+  it("piden de cada canal solo lo que el cliente lee", () => {
+    expect(listChannels("org-1").query).toContain(
+      "channels(input: $input) { id service isDisconnected isLocked }",
+    );
+  });
+
   it("releen un post por su id", () => {
     const operation = getPost("post-1");
 
