@@ -2,6 +2,8 @@
 // estos tipos y la infraestructura los implementa, así que las dependencias
 // apuntan hacia adentro (docs/STANDARDS.md).
 
+import type { Draft, PostOutcome } from "../domain/broadcast/draft.ts";
+import type { Network } from "../domain/proposal/proposal.ts";
 import type { Story } from "../domain/story.ts";
 
 // De dónde salen las historias publicadas.
@@ -27,4 +29,25 @@ export type GitHubClient = {
     base: string;
     body: string;
   }) => Promise<PullRequest>;
+};
+
+export type DraftRequest = {
+  readonly network: Network;
+  readonly text: string;
+  readonly image: { readonly url: string; readonly altText: string };
+};
+
+// La plataforma donde viven los posts mientras se difunde (hoy, Buffer). Habla
+// en el vocabulario del dominio: quien la implementa traduce a su API.
+export type PostingPlatform = {
+  // Las redes que la plataforma puede usar ahora: las desconectadas o
+  // bloqueadas no aparecen.
+  readonly connectedNetworks: readonly Network[];
+  createDraft: (request: DraftRequest) => Promise<Draft>;
+  // Vuelve a pedir el borrador, por si alguien editó su texto en la plataforma.
+  readDraft: (draft: Draft) => Promise<Draft>;
+  // Pasa el borrador a agendado para la hora dada (ISO 8601).
+  schedule: (draft: Draft, scheduledFor: string) => Promise<void>;
+  discard: (draft: Draft) => Promise<void>;
+  readOutcome: (draft: Draft) => Promise<PostOutcome>;
 };
