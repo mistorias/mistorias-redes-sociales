@@ -1,7 +1,7 @@
 // Propuesta de difusión: el texto de cada red armado desde el feed, sin IA
 // (ADR 0003). Queda en `difusiones/<slug>.json` y se revisa en su PR.
 
-import type { StoryFeedItem } from "../feed/story-feed.ts";
+import type { StoryFeedItem } from "../../infrastructure/feed/story-feed.ts";
 import { pickHashtags } from "./hashtags.ts";
 import { X_MAX_LENGTH, xLength } from "./x-length.ts";
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { xLength } from "../src/proposal/x-length.ts";
+import { xLength } from "../src/domain/proposal/x-length.ts";
 
 describe("xLength", () => {
   it("cuenta 1 por cada letra latina, con o sin tilde", () => {

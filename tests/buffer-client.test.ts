@@ -1,14 +1,17 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { afterEach, describe, expect, it } from "vitest";
-import { BufferError, RateLimitedError } from "../src/buffer/errors.ts";
+import {
+  BufferError,
+  RateLimitedError,
+} from "../src/infrastructure/buffer/errors.ts";
 import {
   createBufferClient,
   createReadOnlyBufferClient,
   createTransport,
-} from "../src/buffer/client.ts";
-import { UnsafeOperationError } from "../src/buffer/errors.ts";
-import { deletePost } from "../src/buffer/operations.ts";
+} from "../src/infrastructure/buffer/client.ts";
+import { UnsafeOperationError } from "../src/infrastructure/buffer/errors.ts";
+import { deletePost } from "../src/infrastructure/buffer/operations.ts";
 import {
   startFakeServer,
   type FakeResponse,

@@ -1,14 +1,14 @@
 // Job `proponer` (ADR 0003, paso 2): lee el feed y abre un PR de propuesta de
 // difusión por cada historia publicada que todavía no tiene una.
 
-import { readStoryFeed } from "../feed/story-feed.ts";
-import type { GitHubClient } from "../github/client.ts";
+import { readStoryFeed } from "../infrastructure/feed/story-feed.ts";
+import type { GitHubClient } from "../infrastructure/github/client.ts";
 import {
   ProposalError,
   buildProposal,
   proposalPath,
   type BuiltProposal,
-} from "../proposal/proposal.ts";
+} from "../domain/proposal/proposal.ts";
 
 // Las historias publicadas antes de este día no se proponen: la primera
 // difusión del flujo es la del 1 de diciembre de 2026. El feed trae todas las

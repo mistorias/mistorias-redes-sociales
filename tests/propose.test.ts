@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { createGitHubClient } from "../src/github/client.ts";
-import { proposeBroadcasts } from "../src/jobs/propose.ts";
+import { createGitHubClient } from "../src/infrastructure/github/client.ts";
+import { proposeBroadcasts } from "../src/application/propose.ts";
 import {
   startFakeServer,
   type FakeResponse,

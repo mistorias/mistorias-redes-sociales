@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { StoryFeedItem } from "../src/feed/story-feed.ts";
+import type { StoryFeedItem } from "../src/infrastructure/feed/story-feed.ts";
 import {
   ProposalError,
   buildProposal,
   proposalPath,
-} from "../src/proposal/proposal.ts";
+} from "../src/domain/proposal/proposal.ts";
 
 // Datos de entrada con nombre. Lo que se espera de ellos se escribe literal en
 // cada test, sin reconstruirlo con estas constantes.
