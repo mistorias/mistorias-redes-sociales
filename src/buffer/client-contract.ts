@@ -7,10 +7,12 @@ import type { BufferChannel, BufferOrganization } from "./account.ts";
 import type { DraftSchedule, NewDraft } from "./draft.ts";
 import type { Operation } from "./graphql-operation.ts";
 import type { BufferPost } from "./post.ts";
+import type { RateLimitPolicy } from "./rate-limit.ts";
 
 export type BufferConfig = {
   readonly apiUrl: string;
   readonly apiKey: string;
+  readonly rateLimit?: RateLimitPolicy;
 };
 
 export type Transport = {

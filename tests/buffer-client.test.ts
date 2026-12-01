@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { afterEach, describe, expect, it } from "vitest";
-import { BufferError } from "../src/buffer/errors.ts";
+import { BufferError, RateLimitedError } from "../src/buffer/errors.ts";
 import {
   createBufferClient,
   createReadOnlyBufferClient,
@@ -280,5 +280,122 @@ describe("el transporte", () => {
       new UnsafeOperationError("Operation not allowed: PublishNow"),
     );
     expect(server?.requests).toHaveLength(0);
+  });
+});
+
+describe("cuando Buffer responde 429", () => {
+  type Recorded = {
+    status: number;
+    headers: Record<string, string>;
+    body: unknown;
+  };
+  const limited = bufferFixture("rate-limited") as Recorded;
+  const limitedAfter = (retryAfter: string): FakeResponse => {
+    const { "retry-after": _dropped, ...rest } = limited.headers;
+    return {
+      status: limited.status,
+      headers:
+        retryAfter === "" ? rest : { ...rest, "retry-after": retryAfter },
+      body: limited.body,
+    };
+  };
+  const ok = (): FakeResponse => ({ body: bufferFixture("organizations") });
+
+  const withSleeps = () => {
+    const sleeps: number[] = [];
+    return {
+      sleeps,
+      sleep: (milliseconds: number) => {
+        sleeps.push(milliseconds);
+        return Promise.resolve();
+      },
+    };
+  };
+
+  it("espera lo que dice retry-after y reintenta", async () => {
+    const { sleeps, sleep } = withSleeps();
+    let calls = 0;
+    const config = await start(() =>
+      ++calls === 1 ? limitedAfter("3") : ok(),
+    );
+    const client = createBufferClient({
+      ...config,
+      rateLimit: { maxRetries: 2, maxWaitSeconds: 60, sleep },
+    });
+
+    expect(await client.listOrganizations()).toHaveLength(1);
+    expect(sleeps).toEqual([3000]);
+    expect(server?.requests).toHaveLength(2);
+  });
+
+  it("no espera más del tope y falla con el retry-after que dio Buffer", async () => {
+    const { sleeps, sleep } = withSleeps();
+    const config = await start(() => limitedAfter("845"));
+    const client = createBufferClient({
+      ...config,
+      rateLimit: { maxRetries: 2, maxWaitSeconds: 60, sleep },
+    });
+
+    const failure = await client.listOrganizations().catch((e: unknown) => e);
+
+    expect(failure).toEqual(new RateLimitedError("ListOrganizations", 845));
+    expect((failure as RateLimitedError).message).toBe(
+      "Buffer rate-limited ListOrganizations: retry after 845 seconds",
+    );
+    expect(sleeps).toEqual([]);
+    expect(server?.requests).toHaveLength(1);
+  });
+
+  it("no reintenta más veces que el tope", async () => {
+    const { sleeps, sleep } = withSleeps();
+    const config = await start(() => limitedAfter("2"));
+    const client = createBufferClient({
+      ...config,
+      rateLimit: { maxRetries: 2, maxWaitSeconds: 60, sleep },
+    });
+
+    await expect(client.listOrganizations()).rejects.toThrow(
+      new RateLimitedError("ListOrganizations", 2),
+    );
+    expect(sleeps).toEqual([2000, 2000]);
+    expect(server?.requests).toHaveLength(3);
+  });
+
+  it("falla sin reintentar si Buffer no dice cuánto esperar", async () => {
+    const { sleeps, sleep } = withSleeps();
+    const config = await start(() => limitedAfter(""));
+    const client = createBufferClient({
+      ...config,
+      rateLimit: { maxRetries: 2, maxWaitSeconds: 60, sleep },
+    });
+
+    const failure = await client.listOrganizations().catch((e: unknown) => e);
+
+    expect(failure).toEqual(new RateLimitedError("ListOrganizations", null));
+    expect((failure as RateLimitedError).message).toBe(
+      "Buffer rate-limited ListOrganizations: it did not say when to retry",
+    );
+    expect(sleeps).toEqual([]);
+    expect(server?.requests).toHaveLength(1);
+  });
+
+  it("usa un tope y una espera por defecto", async () => {
+    let calls = 0;
+    const config = await start(() =>
+      ++calls === 1 ? limitedAfter("0") : ok(),
+    );
+    const client = createBufferClient(config);
+
+    expect(await client.listOrganizations()).toHaveLength(1);
+  });
+
+  it("también reintenta un cliente de solo lectura", async () => {
+    let calls = 0;
+    const config = await start(() =>
+      ++calls === 1 ? limitedAfter("0") : ok(),
+    );
+    const client = createReadOnlyBufferClient(config);
+
+    expect(await client.listOrganizations()).toHaveLength(1);
   });
 });

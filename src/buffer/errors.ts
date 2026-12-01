@@ -9,3 +9,19 @@ export class BufferError extends Error {}
 // blanca, pide un modo que publicaría ya o es una mutación en un cliente de
 // solo lectura.
 export class UnsafeOperationError extends Error {}
+
+// Buffer respondió 429 y el cliente ya no va a esperar más: o `retry-after`
+// supera el tope, o se agotaron los reintentos, o Buffer no dijo cuánto
+// esperar (`null`). Quien la recibe decide: el job falla y queda a la vista.
+export class RateLimitedError extends BufferError {
+  readonly retryAfterSeconds: number | null;
+
+  constructor(operationName: string, retryAfterSeconds: number | null) {
+    super(
+      retryAfterSeconds === null
+        ? `Buffer rate-limited ${operationName}: it did not say when to retry`
+        : `Buffer rate-limited ${operationName}: retry after ${retryAfterSeconds} seconds`,
+    );
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
