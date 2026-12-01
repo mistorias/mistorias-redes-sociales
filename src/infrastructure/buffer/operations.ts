@@ -14,13 +14,6 @@ const POST_FIELDS =
 
 const MUTATION_ERROR = "... on MutationError { message }";
 
-export const listOrganizations = (): Operation => ({
-  kind: "query",
-  name: "ListOrganizations",
-  query: "query ListOrganizations { account { organizations { id name } } }",
-  variables: {},
-});
-
 export const listChannels = (organizationId: string): Operation => ({
   kind: "query",
   name: "ListChannels",
@@ -106,7 +99,6 @@ export const deletePost = (id: string): Operation => ({
 });
 
 const ALLOWED: Readonly<Record<string, Operation["kind"]>> = {
-  ListOrganizations: "query",
   ListChannels: "query",
   GetPost: "query",
   CreateDraft: "mutation",

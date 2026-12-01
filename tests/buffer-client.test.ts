@@ -50,14 +50,6 @@ const answers = (fixture: string) => () => ({ body: bufferFixture(fixture) });
 const lastRequest = () => server?.requests.at(-1);
 
 describe("el cliente de Buffer", () => {
-  it("lista las organizaciones de la cuenta", async () => {
-    const client = createBufferClient(await start(answers("organizations")));
-
-    expect(await client.listOrganizations()).toEqual([
-      { id: "5f0000000000000000000001", name: "Organización de ejemplo" },
-    ]);
-  });
-
   it("lista los canales de una organización", async () => {
     const client = createBufferClient(await start(answers("channels")));
 
@@ -143,16 +135,16 @@ describe("el cliente de Buffer", () => {
   });
 
   it("envía la llave como Bearer y el cuerpo como GraphQL por POST", async () => {
-    const client = createBufferClient(await start(answers("organizations")));
+    const client = createBufferClient(await start(answers("channels")));
 
-    await client.listOrganizations();
+    await client.listChannels("org-1");
 
     const request = lastRequest();
     expect(request?.method).toBe("POST");
     expect(request?.headers["authorization"]).toBe(`Bearer ${API_KEY}`);
     expect(request?.headers["content-type"]).toBe("application/json");
     expect(request?.body).toMatchObject({
-      query: expect.stringContaining("organizations") as string,
+      query: expect.stringContaining("channels") as string,
     });
   });
 });
@@ -163,11 +155,11 @@ describe("cuando Buffer falla", () => {
       await start(() => ({ status: 401, body: { errors: [] } })),
     );
 
-    const failure = await client.listOrganizations().catch((e: unknown) => e);
+    const failure = await client.listChannels("org-1").catch((e: unknown) => e);
 
     expect(failure).toBeInstanceOf(BufferError);
     expect((failure as BufferError).message).toBe(
-      "Buffer answered HTTP 401 to ListOrganizations",
+      "Buffer answered HTTP 401 to ListChannels",
     );
     expect((failure as BufferError).message).not.toContain(API_KEY);
   });
@@ -179,9 +171,9 @@ describe("cuando Buffer falla", () => {
       })),
     );
 
-    await expect(client.listOrganizations()).rejects.toThrow(
+    await expect(client.listChannels("org-1")).rejects.toThrow(
       new BufferError(
-        "Buffer answered ListOrganizations with errors: Cannot query field",
+        "Buffer answered ListChannels with errors: Cannot query field",
       ),
     );
   });
@@ -191,8 +183,8 @@ describe("cuando Buffer falla", () => {
       await start(() => ({ body: { data: { account: {} } } })),
     );
 
-    await expect(client.listOrganizations()).rejects.toThrow(
-      /Buffer answered ListOrganizations with an unexpected shape/,
+    await expect(client.listChannels("org-1")).rejects.toThrow(
+      /Buffer answered ListChannels with an unexpected shape/,
     );
   });
 
@@ -201,9 +193,9 @@ describe("cuando Buffer falla", () => {
       await start(() => ({ body: "<html>no es JSON</html>" })),
     );
 
-    await expect(client.listOrganizations()).rejects.toThrow(
+    await expect(client.listChannels("org-1")).rejects.toThrow(
       new BufferError(
-        "Buffer answered ListOrganizations with a body that is not JSON",
+        "Buffer answered ListChannels with a body that is not JSON",
       ),
     );
   });
@@ -243,17 +235,11 @@ describe("cuando Buffer falla", () => {
 });
 
 describe("el cliente de solo lectura", () => {
-  it("lee organizaciones, canales y posts", async () => {
-    const client = createReadOnlyBufferClient(
-      await start(answers("organizations")),
-    );
+  it("lee canales y posts", async () => {
+    const client = createReadOnlyBufferClient(await start(answers("channels")));
 
-    expect(await client.listOrganizations()).toHaveLength(1);
-    expect(Object.keys(client).sort()).toEqual([
-      "getPost",
-      "listChannels",
-      "listOrganizations",
-    ]);
+    expect(await client.listChannels("org-1")).toHaveLength(3);
+    expect(Object.keys(client).sort()).toEqual(["getPost", "listChannels"]);
   });
 
   it("rechaza cualquier mutación antes de enviarla", async () => {
@@ -271,7 +257,7 @@ describe("el cliente de solo lectura", () => {
 
 describe("el transporte", () => {
   it("rechaza una operación fuera de la lista blanca antes de enviarla", async () => {
-    const config = await start(answers("organizations"));
+    const config = await start(answers("channels"));
     const { send } = createTransport({ ...config, readOnly: false });
 
     await expect(
@@ -302,7 +288,7 @@ describe("cuando Buffer responde 429", () => {
       body: limited.body,
     };
   };
-  const ok = (): FakeResponse => ({ body: bufferFixture("organizations") });
+  const ok = (): FakeResponse => ({ body: bufferFixture("channels") });
 
   const withSleeps = () => {
     const sleeps: number[] = [];
@@ -326,7 +312,7 @@ describe("cuando Buffer responde 429", () => {
       rateLimit: { maxRetries: 2, maxWaitSeconds: 60, sleep },
     });
 
-    expect(await client.listOrganizations()).toHaveLength(1);
+    expect(await client.listChannels("org-1")).toHaveLength(3);
     expect(sleeps).toEqual([3000]);
     expect(server?.requests).toHaveLength(2);
   });
@@ -339,11 +325,11 @@ describe("cuando Buffer responde 429", () => {
       rateLimit: { maxRetries: 2, maxWaitSeconds: 60, sleep },
     });
 
-    const failure = await client.listOrganizations().catch((e: unknown) => e);
+    const failure = await client.listChannels("org-1").catch((e: unknown) => e);
 
-    expect(failure).toEqual(new RateLimitedError("ListOrganizations", 845));
+    expect(failure).toEqual(new RateLimitedError("ListChannels", 845));
     expect((failure as RateLimitedError).message).toBe(
-      "Buffer rate-limited ListOrganizations: retry after 845 seconds",
+      "Buffer rate-limited ListChannels: retry after 845 seconds",
     );
     expect(sleeps).toEqual([]);
     expect(server?.requests).toHaveLength(1);
@@ -357,8 +343,8 @@ describe("cuando Buffer responde 429", () => {
       rateLimit: { maxRetries: 2, maxWaitSeconds: 60, sleep },
     });
 
-    await expect(client.listOrganizations()).rejects.toThrow(
-      new RateLimitedError("ListOrganizations", 2),
+    await expect(client.listChannels("org-1")).rejects.toThrow(
+      new RateLimitedError("ListChannels", 2),
     );
     expect(sleeps).toEqual([2000, 2000]);
     expect(server?.requests).toHaveLength(3);
@@ -372,11 +358,11 @@ describe("cuando Buffer responde 429", () => {
       rateLimit: { maxRetries: 2, maxWaitSeconds: 60, sleep },
     });
 
-    const failure = await client.listOrganizations().catch((e: unknown) => e);
+    const failure = await client.listChannels("org-1").catch((e: unknown) => e);
 
-    expect(failure).toEqual(new RateLimitedError("ListOrganizations", null));
+    expect(failure).toEqual(new RateLimitedError("ListChannels", null));
     expect((failure as RateLimitedError).message).toBe(
-      "Buffer rate-limited ListOrganizations: it did not say when to retry",
+      "Buffer rate-limited ListChannels: it did not say when to retry",
     );
     expect(sleeps).toEqual([]);
     expect(server?.requests).toHaveLength(1);
@@ -389,7 +375,7 @@ describe("cuando Buffer responde 429", () => {
     );
     const client = createBufferClient(config);
 
-    expect(await client.listOrganizations()).toHaveLength(1);
+    expect(await client.listChannels("org-1")).toHaveLength(3);
   });
 
   it("también reintenta un cliente de solo lectura", async () => {
@@ -399,6 +385,6 @@ describe("cuando Buffer responde 429", () => {
     );
     const client = createReadOnlyBufferClient(config);
 
-    expect(await client.listOrganizations()).toHaveLength(1);
+    expect(await client.listChannels("org-1")).toHaveLength(3);
   });
 });

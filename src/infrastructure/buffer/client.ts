@@ -3,7 +3,7 @@
 // llave solo en la cabecera: nunca aparece en un error (ADR 0004).
 
 import { z } from "zod";
-import { ChannelsSchema, OrganizationsSchema } from "./account.ts";
+import { ChannelsSchema } from "./account.ts";
 import type {
   BufferClient,
   BufferConfig,
@@ -21,7 +21,6 @@ import {
   deletePost,
   getPost,
   listChannels,
-  listOrganizations,
   scheduleDraft,
 } from "./operations.ts";
 import type { BufferPost } from "./post.ts";
@@ -127,9 +126,6 @@ const postOrReject = (
 };
 
 const readsWith = ({ send }: Transport): ReadOnlyBufferClient => ({
-  listOrganizations: async () =>
-    (await send(listOrganizations(), OrganizationsSchema)).account
-      .organizations,
   listChannels: async (organizationId) =>
     (await send(listChannels(organizationId), ChannelsSchema)).channels,
   getPost: async (id) => (await send(getPost(id), GetPostSchema)).post,
