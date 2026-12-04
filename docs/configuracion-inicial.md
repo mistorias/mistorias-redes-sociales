@@ -1,0 +1,169 @@
+# Configuración inicial
+
+Todo lo que hay que crear a mano, fuera del código, para que el flujo de
+[difusión](adr/0003-flujo-de-difusion-automatica.md) funcione. Sirve para
+dejarlo listo la primera vez y para rehacerlo si se pierde una credencial, se
+cambia de cuenta o se monta el flujo en otro repo.
+
+La regla que ordena todo es el **mínimo privilegio**
+([ADR 0004](adr/0004-credenciales-y-minimo-privilegio.md)): cada job ve una sola
+credencial, guardada en un _environment_ que solo admite despliegues desde
+`main`. Ningún secreto se guarda a nivel de repositorio.
+
+## Resumen: qué va dónde
+
+| Qué                                                     | Tipo     | Dónde vive               | Lo usa                 |
+| ------------------------------------------------------- | -------- | ------------------------ | ---------------------- |
+| `BUFFER_API_KEY`                                        | secret   | environment `buffer`     | `difundir`, smoke test |
+| `BUFFER_ORGANIZATION_ID`                                | variable | repositorio              | `difundir`, smoke test |
+| `SOCIAL_PROPOSALS_BOT_CLIENT_ID`                        | variable | environment `propuestas` | `proponer`             |
+| `SOCIAL_PROPOSALS_BOT_PRIVATE_KEY`                      | secret   | environment `propuestas` | `proponer`             |
+| `SOCIAL_RECORD_BOT_CLIENT_ID`                           | variable | environment `registro`   | `registrar`            |
+| `SOCIAL_RECORD_BOT_PRIVATE_KEY`                         | secret   | environment `registro`   | `registrar`            |
+| `BROADCAST_CANCEL_WINDOW_SECONDS` (opcional, 10 a 3600) | variable | repositorio              | `difundir`             |
+| `SITE_FEED_URL` (opcional, para probar con otro feed)   | variable | environment `propuestas` | `proponer`             |
+
+Los nombres son exactos: los workflows los leen tal cual. Crear un secreto con
+otro nombre falla en silencio, porque el workflow lo ve vacío.
+
+## 1. Llave de Buffer
+
+Es una **Personal Access key**, no un App Client: Mistorias solo difunde en sus
+propios canales y OAuth no aporta nada
+([ADR 0004](adr/0004-credenciales-y-minimo-privilegio.md)).
+
+1. Entra a Buffer con la cuenta de Mistorias, a `Settings → API`
+   (<https://publish.buffer.com/settings/api>), y elige **Create a new API
+   key**.
+2. Ponle un nombre que diga para qué es, por ejemplo `mistorias-difusion`.
+3. **Expiración: 90 días.** Buffer avisa por correo cuando una llave vence, pero
+   pon además un recordatorio en tu calendario unas 2 semanas antes (a los ~76
+   días). Una llave vencida detiene la difusión.
+4. **Permisos.** Vienen todos marcados: desmarca todos menos estos tres.
+
+   | Permiso        | Para qué lo usa el código                              |
+   | -------------- | ------------------------------------------------------ |
+   | `posts:read`   | Leer un post y consultar su estado.                    |
+   | `posts:write`  | Crear el borrador, agendarlo y borrarlo si se cancela. |
+   | `account:read` | Listar los canales de la organización.                 |
+
+   No marques `channels:write`, `account:write`, `assets:*`, `ideas:*`,
+   `snippets:*`, `notes:*`, `insights:read` ni `engagements:*`: ninguna
+   operación del cliente los toca (la imagen viaja como URL pública, no se
+   sube).
+
+5. Copia la llave **al crearla**: Buffer no la vuelve a mostrar.
+6. Guárdala como secret `BUFFER_API_KEY` del environment `buffer` (paso 3).
+
+Buffer no documenta qué permiso exige cada operación; la tabla de arriba es el
+mínimo que se espera. Si una operación responde `forbidden`, agrega **solo** el
+permiso que falte y anótalo aquí:
+
+- Si falla al listar canales, agrega `account:read` (ya incluido).
+- Si falla al crear un borrador con imagen, agrega `assets:write`.
+
+El plan gratuito permite **una sola llave**. Al generar una nueva, la anterior
+se revoca desde la misma pantalla.
+
+## 2. GitHub Apps
+
+Los PRs los abren dos GitHub Apps distintas, ninguna de las cuales es la que usa
+mistorias-web para el contenido. Dos Apps y no una para que una clave
+comprometida no llegue a los dos repos
+([ADR 0004](adr/0004-credenciales-y-minimo-privilegio.md)).
+
+| App            | Nombre en GitHub       | Se instala solo en         |
+| -------------- | ---------------------- | -------------------------- |
+| **propuestas** | `mistorias-propuestas` | `mistorias-redes-sociales` |
+| **registro**   | el que elijas, único   | `mistorias-contenido`      |
+
+El nombre de una App es único en todo GitHub y no puede coincidir con una cuenta
+existente (`propuestas` ya lo es). Por eso el flujo se configura con el **Client
+ID**, no con el nombre.
+
+Para cada una, en la organización `mistorias`:
+
+1. `Settings → Developer settings → GitHub Apps → New GitHub App`.
+2. Ponle nombre y una _Homepage URL_ (la del repo sirve).
+3. Desmarca **Webhook → Active**: no recibe eventos.
+4. En **Repository permissions** marca solo:
+   - `Contents`: Read and write.
+   - `Pull requests`: Read and write.
+   - (`Metadata: Read-only` queda marcado solo.)
+5. En **Where can this GitHub App be installed?** elige _Only on this account_.
+6. Crea la App. En su página, copia el **Client ID**.
+7. En _Private keys_, elige **Generate a private key**. Se descarga un `.pem`:
+   es la única copia, guárdalo ya en el secret (paso 3) y borra el archivo.
+8. En _Install App_, instálala en la organización con **Only select
+   repositories** y elige solo el repo de la tabla.
+
+Ninguna hace merge: solo abren PRs. Conviene que la protección de `main` de los
+dos repos exija revisión.
+
+## 3. Environments, secrets y variables
+
+En cada repo: `Settings → Environments`.
+
+Los tres environments (`propuestas` ya existe en este repo):
+
+1. `New environment` con el nombre exacto: `buffer`, `propuestas` o `registro`.
+2. En **Deployment branches and tags** elige _Selected branches and tags_ y
+   agrega la regla `main`. Sin esto, una rama cualquiera podría leer el secret.
+3. No agregues _required reviewers_: la difusión se autoaprueba y la decisión ya
+   ocurrió en el PR de propuesta
+   ([ADR 0003](adr/0003-flujo-de-difusion-automatica.md)).
+4. Agrega lo que dice el resumen de arriba:
+   - `buffer`: secret `BUFFER_API_KEY`.
+   - `propuestas`: variable `SOCIAL_PROPOSALS_BOT_CLIENT_ID` y secret
+     `SOCIAL_PROPOSALS_BOT_PRIVATE_KEY` (el contenido completo del `.pem`, con
+     las líneas `BEGIN` y `END`).
+   - `registro`: variable `SOCIAL_RECORD_BOT_CLIENT_ID` y secret
+     `SOCIAL_RECORD_BOT_PRIVATE_KEY`.
+
+El environment `registro` debe crearse **en `mistorias-redes-sociales`**, no en
+`mistorias-contenido`: el job que lo usa corre aquí, y la App ya tiene permiso
+sobre el otro repo.
+
+A nivel de repositorio
+(`Settings → Secrets and variables → Actions → Variables`):
+`BUFFER_ORGANIZATION_ID`, que es el id de la organización de Buffer cuyos
+canales se usan. No es un secreto. Los canales no se configuran: se listan en
+cada corrida.
+
+## 4. Protección de `main`
+
+En los dos repos (`Settings → Branches`): exigir PR para entrar a `main` y que
+pase la CI. El flujo solo abre PRs; nadie, ni los bots, escribe directo.
+
+## 5. Comprobar que quedó bien
+
+| Qué se comprueba                       | Cómo                                                                                                                                        |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| La App **propuestas** y su environment | Lanza a mano el workflow `Proponer difusiones` (_Run workflow_). Debe terminar en verde, con «No stories published since…» o un PR abierto. |
+| La llave de Buffer y sus permisos      | Lanza el smoke test a mano (llega con el job `difundir`). Debe listar los canales con el environment `buffer`.                              |
+| Crear borradores con imagen            | Primera difusión real, con la ventana abierta para poder cancelar. Si falla por la imagen, revisa `assets:write` (paso 1).                  |
+| La App **registro**                    | Llega con el job `registrar`: el primer PR de registro la prueba.                                                                           |
+
+Una difusión real es la única prueba completa. Hazla con una historia reciente y
+atento a la ventana de cancelación.
+
+## Rotar una credencial
+
+Cada una se rota sola, sin tocar las demás: si se filtra, y de todos modos antes
+de que venza.
+
+- **Llave de Buffer** (cada 90 días, o si se filtra): repite el paso 1,
+  reemplaza el secret `BUFFER_API_KEY` y corre el smoke test.
+- **Clave de una App**: genera una nueva en la página de la App, reemplaza su
+  secret, y borra la clave anterior ahí mismo.
+
+## Si algo no funciona
+
+| Síntoma                                                 | Causa probable                                                                                                        |
+| ------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `Missing environment variable …`                        | El secret o la variable tiene otro nombre, o está en otro environment.                                                |
+| El job espera aprobación o no encuentra el secret       | El environment no admite la rama que lo corre: la regla `main` está mal escrita.                                      |
+| `401 Unauthorized` de Buffer                            | La llave venció o se revocó. Rótala.                                                                                  |
+| `forbidden` de Buffer en una operación                  | Falta un permiso de la llave (paso 1).                                                                                |
+| `Bad credentials` o `Resource not accessible` en GitHub | La App no está instalada en el repo, o le falta `Contents` o `Pull requests`.                                         |
+| El cron no corre                                        | GitHub desactiva los workflows programados tras 60 días sin actividad en el repo. Reactívalo en la pestaña _Actions_. |
