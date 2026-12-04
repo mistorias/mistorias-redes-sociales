@@ -66,29 +66,14 @@ mistorias-web.
 Hecho: cuenta de Buffer creada, con Facebook, Instagram y X conectados (detalle
 en el [ADR 0001](docs/adr/0001-herramienta-publicacion-buffer.md)).
 
-Primero, el
-[spike #11](https://github.com/mistorias/mistorias-redes-sociales/issues/11):
-confirma con la API de Buffer el paso de borrador a cola, las llaves de solo
-lectura y los límites reales.
+Lo que hay que crear a mano (la llave de Buffer, las dos GitHub Apps, los
+environments y sus secrets) está en
+[docs/configuracion-inicial.md](docs/configuracion-inicial.md), con el paso a
+paso para rehacerlo. Cómo se vigila que la difusión no se atrase está en
+[docs/monitoreo.md](docs/monitoreo.md).
 
-Manual, requiere login de Mistorias. En GitHub, cada environment admite
-despliegues solo desde `main`:
-
-- Generar una **Personal Access** key en Buffer (no un App Client) y guardarla
-  como secret `BUFFER_API_KEY` del environment `buffer`.
-- Si el spike confirma que existe: generar una segunda llave de solo lectura y
-  guardarla como `BUFFER_READ_ONLY_API_KEY` en el environment `buffer-lectura`.
-- Crear la GitHub App **propuestas**, llamada `mistorias-propuestas` (el nombre
-  de una App es único en GitHub y `propuestas` ya es una cuenta), instalarla
-  solo en este repo con `contents: write` y `pull_requests: write`, y guardar
-  `SOCIAL_PROPOSALS_BOT_CLIENT_ID` (variable) y
-  `SOCIAL_PROPOSALS_BOT_PRIVATE_KEY` (secret) en el environment `propuestas`.
-- Crear la GitHub App **registro**, instalarla solo en `mistorias-contenido` con
-  los mismos permisos, y guardar `SOCIAL_RECORD_BOT_CLIENT_ID` (variable) y
-  `SOCIAL_RECORD_BOT_PRIVATE_KEY` (secret) en el environment `registro`.
-- Opcional: definir `BROADCAST_CANCEL_WINDOW_SECONDS` si 60 segundos no alcanza.
-- Quitar el skill `publicar-en-redes` de la cuenta de Claude: lo reemplaza este
-  flujo.
+Pendiente aparte: quitar el skill `publicar-en-redes` de la cuenta de Claude,
+porque lo reemplaza este flujo.
 
 Hecho en mistorias-web: `/historias.json` ya está publicado en producción y el
 gate de carpetas de historia ya acepta `difusion.json`
