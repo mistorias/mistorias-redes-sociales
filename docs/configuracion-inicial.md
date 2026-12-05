@@ -10,18 +10,24 @@ La regla que ordena todo es el **mínimo privilegio**
 credencial, guardada en un _environment_ que solo admite despliegues desde
 `main`. Ningún secreto se guarda a nivel de repositorio.
 
+**Todo se configura en `mistorias-redes-sociales`**: los tres environments, sus
+secrets y las variables. Ahí corren todos los jobs, y un workflow solo puede
+leer los environments de su propio repo. `mistorias-contenido` no lleva ningún
+environment ni secret: solo recibe la instalación de la App **registro** (paso
+2), y eso es lo que permite al job `registrar` abrirle PRs desde aquí.
+
 ## Resumen: qué va dónde
 
-| Qué                                                     | Tipo     | Dónde vive               | Lo usa                 |
-| ------------------------------------------------------- | -------- | ------------------------ | ---------------------- |
-| `BUFFER_API_KEY`                                        | secret   | environment `buffer`     | `difundir`, smoke test |
-| `BUFFER_ORGANIZATION_ID`                                | variable | repositorio              | `difundir`, smoke test |
-| `SOCIAL_PROPOSALS_BOT_CLIENT_ID`                        | variable | environment `propuestas` | `proponer`             |
-| `SOCIAL_PROPOSALS_BOT_PRIVATE_KEY`                      | secret   | environment `propuestas` | `proponer`             |
-| `SOCIAL_RECORD_BOT_CLIENT_ID`                           | variable | environment `registro`   | `registrar`            |
-| `SOCIAL_RECORD_BOT_PRIVATE_KEY`                         | secret   | environment `registro`   | `registrar`            |
-| `BROADCAST_CANCEL_WINDOW_SECONDS` (opcional, 10 a 3600) | variable | repositorio              | `difundir`             |
-| `SITE_FEED_URL` (opcional, para probar con otro feed)   | variable | environment `propuestas` | `proponer`             |
+| Qué                                                     | Tipo     | Dónde vive (en este repo) | Lo usa                 |
+| ------------------------------------------------------- | -------- | ------------------------- | ---------------------- |
+| `BUFFER_API_KEY`                                        | secret   | environment `buffer`      | `difundir`, smoke test |
+| `BUFFER_ORGANIZATION_ID`                                | variable | repositorio               | `difundir`, smoke test |
+| `SOCIAL_PROPOSALS_BOT_CLIENT_ID`                        | variable | environment `propuestas`  | `proponer`             |
+| `SOCIAL_PROPOSALS_BOT_PRIVATE_KEY`                      | secret   | environment `propuestas`  | `proponer`             |
+| `SOCIAL_RECORD_BOT_CLIENT_ID`                           | variable | environment `registro`    | `registrar`            |
+| `SOCIAL_RECORD_BOT_PRIVATE_KEY`                         | secret   | environment `registro`    | `registrar`            |
+| `BROADCAST_CANCEL_WINDOW_SECONDS` (opcional, 10 a 3600) | variable | repositorio               | `difundir`             |
+| `SITE_FEED_URL` (opcional, para probar con otro feed)   | variable | environment `propuestas`  | `proponer`             |
 
 Los nombres son exactos: los workflows los leen tal cual. Crear un secreto con
 otro nombre falla en silencio, porque el workflow lo ve vacío.
@@ -81,6 +87,10 @@ El nombre de una App es único en todo GitHub y no puede coincidir con una cuent
 existente (`propuestas` ya lo es). Por eso el flujo se configura con el **Client
 ID**, no con el nombre.
 
+La columna «Se instala solo en» dice a qué repo da acceso la App, no dónde se
+guardan sus credenciales: las dos se guardan en environments de
+`mistorias-redes-sociales` (paso 3).
+
 Para cada una, en la organización `mistorias`:
 
 1. `Settings → Developer settings → GitHub Apps → New GitHub App`.
@@ -102,9 +112,16 @@ dos repos exija revisión.
 
 ## 3. Environments, secrets y variables
 
-En cada repo: `Settings → Environments`.
+Solo en `mistorias-redes-sociales`: `Settings → Environments`. Cada environment
+pertenece al job que lo usa:
 
-Los tres environments (`propuestas` ya existe en este repo):
+| Environment  | Job que lo usa             | Qué guarda                        |
+| ------------ | -------------------------- | --------------------------------- |
+| `propuestas` | `proponer` (cron)          | Credenciales de la App propuestas |
+| `buffer`     | `difundir` y el smoke test | La llave de Buffer                |
+| `registro`   | `registrar`                | Credenciales de la App registro   |
+
+Para cada uno:
 
 1. `New environment` con el nombre exacto: `buffer`, `propuestas` o `registro`.
 2. En **Deployment branches and tags** elige _Selected branches and tags_ y
@@ -120,9 +137,18 @@ Los tres environments (`propuestas` ya existe en este repo):
    - `registro`: variable `SOCIAL_RECORD_BOT_CLIENT_ID` y secret
      `SOCIAL_RECORD_BOT_PRIVATE_KEY`.
 
-El environment `registro` debe crearse **en `mistorias-redes-sociales`**, no en
+El environment `registro` va aquí aunque sus PRs se abran en
 `mistorias-contenido`: el job que lo usa corre aquí, y la App ya tiene permiso
 sobre el otro repo.
+
+Con la CLI de GitHub, desde este repo, cada secret se carga sin pegarlo en
+ningún lado (pide el valor o lo lee del archivo):
+
+```sh
+gh secret set BUFFER_API_KEY --env buffer
+gh variable set SOCIAL_RECORD_BOT_CLIENT_ID --env registro --body "<Client ID>"
+gh secret set SOCIAL_RECORD_BOT_PRIVATE_KEY --env registro < ruta/al/archivo.pem
+```
 
 A nivel de repositorio
 (`Settings → Secrets and variables → Actions → Variables`):
