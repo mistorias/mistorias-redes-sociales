@@ -5,3 +5,5 @@ export const required = (name: string): string => {
   if (!value) throw new Error(`Missing environment variable ${name}`);
   return value;
 };
+
+export const DEFAULT_BUFFER_API_URL = "https://api.buffer.com";

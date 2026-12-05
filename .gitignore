@@ -134,3 +134,7 @@ vite.config.ts.timestamp-*
 
 # JetBrains IDEs
 .idea/
+
+# Lo que escribe `pnpm broadcast` en la carpeta de trabajo.
+drafts.json
+broadcast-result.json
