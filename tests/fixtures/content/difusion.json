@@ -1,0 +1,23 @@
+{
+  "story": "2026-12-03-jhair-tiene-clases",
+  "posts": [
+    {
+      "network": "instagram",
+      "bufferId": "6710a1000000000000000001",
+      "status": "difundido",
+      "scheduledAt": "2026-12-05T10:03:00-05:00",
+      "publishedAt": "2026-12-05T10:03:12-05:00",
+      "text": "Texto de Instagram",
+      "url": "https://mistorias.pe/historias/2026-12-03-jhair-tiene-clases/?utm_source=instagram"
+    },
+    {
+      "network": "x",
+      "bufferId": "6710a1000000000000000002",
+      "status": "fallido",
+      "scheduledAt": "2026-12-05T10:03:00-05:00",
+      "publishedAt": null,
+      "text": "Texto de X",
+      "url": "https://mistorias.pe/historias/2026-12-03-jhair-tiene-clases/?utm_source=x"
+    }
+  ]
+}
