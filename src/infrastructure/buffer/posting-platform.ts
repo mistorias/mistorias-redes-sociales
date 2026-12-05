@@ -27,12 +27,27 @@ const DRAFT_PLACEHOLDER_DAYS = 30;
 
 const outcomeOf = (post: BufferPost): PostOutcome => {
   if (post.status === "sent") {
-    return { state: "difundido", text: post.text, error: null };
+    return {
+      state: "difundido",
+      text: post.text,
+      publishedAt: post.sentAt,
+      error: null,
+    };
   }
   if (post.status === "error") {
-    return { state: "fallido", text: post.text, error: post.errorMessage };
+    return {
+      state: "fallido",
+      text: post.text,
+      publishedAt: null,
+      error: post.errorMessage,
+    };
   }
-  return { state: "agendado", text: post.text, error: null };
+  return {
+    state: "agendado",
+    text: post.text,
+    publishedAt: null,
+    error: null,
+  };
 };
 
 export const createBufferPostingPlatform = async ({

@@ -18,5 +18,7 @@ export type PostState = "agendado" | "difundido" | "fallido";
 export type PostOutcome = {
   readonly state: PostState;
   readonly text: string;
+  // Cuándo salió, en ISO 8601; `null` mientras no haya salido.
+  readonly publishedAt: string | null;
   readonly error: string | null;
 };
