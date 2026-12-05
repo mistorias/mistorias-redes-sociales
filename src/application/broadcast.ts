@@ -26,11 +26,12 @@ export type BroadcastOptions = {
   readonly cancelWindowSeconds: number;
   readonly now: () => Date;
   readonly wait: (ms: number) => Promise<void>;
-  // Avisa que corre la ventana: hasta `closesAt` se puede cancelar.
+  // Avisa que corre la ventana: hasta `closesAt` se puede cancelar. La ventana
+  // empieza cuando el aviso termina, para que nadie la pierda esperándolo.
   readonly announce: (window: {
     drafts: readonly Draft[];
     closesAt: string;
-  }) => void;
+  }) => Promise<void>;
 };
 
 const later = (now: () => Date, ms: number) =>
@@ -74,7 +75,7 @@ export const scheduleBroadcast = async ({
     }
 
     const windowMs = cancelWindowSeconds * 1000;
-    announce({ drafts: drafts(), closesAt: later(now, windowMs) });
+    await announce({ drafts: drafts(), closesAt: later(now, windowMs) });
     await wait(windowMs);
 
     const scheduledAt = later(now, SCHEDULE_DELAY_MS);
