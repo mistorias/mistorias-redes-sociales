@@ -234,7 +234,31 @@ describe("createBufferPostingPlatform", () => {
 
     expect(await platform.readOutcome(draft)).toMatchObject({
       state: "fallido",
+      publishedAt: null,
       error: "Media rejected",
     });
+  });
+
+  it("da la hora en que salió un post difundido", async () => {
+    const platform = await platformWith({
+      ListChannels: channelsAnswer,
+      ...postWith({ status: "sent", sentAt: "2026-12-01T15:03:12.000Z" }),
+    });
+
+    expect(await platform.readOutcome(draft)).toEqual({
+      state: "difundido",
+      text: "[Prueba interna de Mistorias — no publicar] Spike #11. Si ves esto en la cola de Buffer, bórralo.",
+      publishedAt: "2026-12-01T15:03:12.000Z",
+      error: null,
+    });
+  });
+
+  it("no da hora de salida a un post que sigue agendado", async () => {
+    const platform = await platformWith({
+      ListChannels: channelsAnswer,
+      ...postWith({ status: "scheduled" }),
+    });
+
+    expect((await platform.readOutcome(draft)).publishedAt).toBeNull();
   });
 });
