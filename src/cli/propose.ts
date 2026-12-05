@@ -7,12 +7,7 @@ import {
 } from "../infrastructure/feed/story-feed.ts";
 import { createGitHubClient } from "../infrastructure/github/client.ts";
 import { BROADCAST_SINCE, proposeBroadcasts } from "../application/propose.ts";
-
-const required = (name: string): string => {
-  const value = process.env[name];
-  if (!value) throw new Error(`Missing environment variable ${name}`);
-  return value;
-};
+import { required } from "./env.ts";
 
 const result = await proposeBroadcasts({
   readStories: () =>
