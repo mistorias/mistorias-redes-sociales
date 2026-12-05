@@ -93,7 +93,9 @@ const setup = async (): Promise<Setup> => {
           duringWindow?.();
           clock = new Date(clock.getTime() + ms);
         },
-        announce: ({ drafts, closesAt }) => {
+        // Asíncrono, como el resumen de Actions, que se escribe en un archivo.
+        announce: async ({ drafts, closesAt }) => {
+          await Promise.resolve();
           windows.push({
             closesAt,
             references: drafts.map(({ reference }) => reference),
@@ -182,6 +184,17 @@ describe("scheduleBroadcast", () => {
     expect(buffer.posts.get("post-3")?.text).toBe(
       "Texto de X editado en Buffer",
     );
+  });
+
+  it("termina de avisar la ventana antes de que empiece a correr", async () => {
+    const { windows, run } = await setup();
+    const announcedBeforeWindow: number[] = [];
+
+    await run({
+      duringWindow: () => announcedBeforeWindow.push(windows.length),
+    });
+
+    expect(announcedBeforeWindow).toEqual([1]);
   });
 
   it("anota los borradores mientras corre la ventana y vacía la nota al agendar", async () => {
