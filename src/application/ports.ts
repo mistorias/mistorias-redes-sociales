@@ -51,3 +51,13 @@ export type PostingPlatform = {
   discard: (draft: Draft) => Promise<void>;
   readOutcome: (draft: Draft) => Promise<PostOutcome>;
 };
+
+// La nota de los borradores que existen en la plataforma y todavía no se
+// agendaron. La lee el paso que corre al cancelar la ejecución (ADR 0003, paso
+// 4), cuando el proceso que los creó ya no está para borrarlos.
+export type DraftLog = {
+  read: () => Promise<readonly Draft[]>;
+  // Reemplaza la nota entera: una lista vacía dice que no queda nada que
+  // borrar.
+  write: (drafts: readonly Draft[]) => Promise<void>;
+};
