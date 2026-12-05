@@ -15,3 +15,15 @@ export type RecordedPost = {
   readonly text: string;
   readonly url: string;
 };
+
+// Las redes donde la historia ya salió: ahí no se vuelve a difundir (ADR
+// 0003, paso 7). Un `fallido` no cuenta: el equipo puede decidir reintentarlo.
+export const broadcastNetworks = (
+  posts: readonly RecordedPost[],
+): readonly Network[] => [
+  ...new Set(
+    posts
+      .filter(({ status }) => status === "difundido")
+      .map(({ network }) => network),
+  ),
+];

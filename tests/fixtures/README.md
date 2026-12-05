@@ -23,3 +23,6 @@ actualizan a mano cuando cambia el contrato, en un PR.
   `posts-sent.json` conserva el texto de posts que ya se publicaron. Aún no hay
   respuestas reales de los estados `error`, `sending` y `needs_approval` (issue
   #13).
+- `content/difusion.json`: un registro de difusión de mistorias-contenido con la
+  forma de su contrato (`docs/registro-de-difusion.md`). Todavía no existe
+  ningún registro real: cuando exista, se reemplaza por uno recortado.
