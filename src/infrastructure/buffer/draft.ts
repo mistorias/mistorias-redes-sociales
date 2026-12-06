@@ -3,7 +3,7 @@
 
 export type Service = "twitter" | "facebook" | "instagram";
 
-export type PostImage = { readonly url: string; readonly altText: string };
+type PostImage = { readonly url: string; readonly altText: string };
 
 export type NewDraft = {
   readonly channelId: string;

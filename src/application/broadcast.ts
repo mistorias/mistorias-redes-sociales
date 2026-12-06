@@ -10,7 +10,7 @@ import type { DraftLog, PostingPlatform } from "./ports.ts";
 // Agendar con un margen, y no para ya, deja a Buffer tiempo de tomar el post.
 const SCHEDULE_DELAY_MS = 2 * 60 * 1000;
 
-export class BroadcastError extends Error {}
+class BroadcastError extends Error {}
 
 export type ScheduledPost = Draft & {
   readonly url: string;
