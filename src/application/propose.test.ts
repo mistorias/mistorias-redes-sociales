@@ -188,10 +188,24 @@ describe("proposeBroadcasts", () => {
       "difusion/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo",
     );
     expect(pull.base).toBe("main");
-    expect(pull.body).toContain("Hacer disponible (merge) este PR");
-    expect(pull.body).toContain("ventana de cancelación");
-    expect(pull.body).toContain(
-      "`difusiones/2026-11-19-la-ultima-clase-de-matematica-de-ruth-fue-medir-el-techo-que-se-volo.json`",
+    expect(pull.body).toBe(
+      [
+        "## Qué",
+        "",
+        `Propuesta de difusión de la historia \`${SLUG}\` en Facebook, ` +
+          `Instagram y X: \`${FILE}\`.`,
+        "",
+        "## Antes de hacerlo disponible",
+        "",
+        "- Revisa el texto de cada red en el archivo. Si hace falta, corrígelo " +
+          "aquí mismo, en este PR.",
+        "- Revisa la imagen y su texto alternativo.",
+        "",
+        "Hacer disponible (merge) este PR arranca la difusión: se crean los " +
+          "borradores en Buffer y corre la ventana de cancelación. Si nadie " +
+          "cancela la ejecución en Actions, los posts se agendan solos (ver " +
+          "[ADR 0003](docs/adr/0003-flujo-de-difusion-automatica.md)).",
+      ].join("\n"),
     );
   });
 
@@ -292,6 +306,15 @@ describe("proposeBroadcasts", () => {
     await run();
 
     const pull = github.requests.at(-1)?.body as { body: string };
-    expect(pull.body).toContain("`2026`");
+    expect(pull.body.split("## Temas que no se volvieron hashtag")[1]).toBe(
+      [
+        "",
+        "",
+        "- `2026`",
+        "",
+        "Solo pueden tener letras y dígitos, y no solo dígitos. Se corrigen " +
+          "en el contenido de la historia.",
+      ].join("\n"),
+    );
   });
 });
