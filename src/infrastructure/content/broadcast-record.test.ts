@@ -77,6 +77,43 @@ describe("readBroadcastRecord", () => {
     ).rejects.toThrow("unexpected shape");
   });
 
+  // Las mismas reglas con que mistorias-web valida el registro
+  // (src/lib/content/story-broadcast.ts): lo que pasa aquí, pasa allá.
+  it.each([
+    ["una fecha sin zona horaria", { scheduledAt: "2026-12-05T10:03:00" }],
+    ["una publicación sin zona horaria", { publishedAt: "2026-12-05" }],
+    ["un texto vacío", { text: "" }],
+    ["un enlace que no es URL", { url: "mistorias.pe/historias" }],
+  ])("falla si un post tiene %s", async (_, change) => {
+    const [post] = RECORD.posts;
+    await expect(
+      read({ body: { ...RECORD, posts: [{ ...post, ...change }] } }),
+    ).rejects.toThrow("unexpected shape");
+  });
+
+  // `difundir` deja su resultado con claves que el registro no lleva: se
+  // descartan, sin fallar.
+  it("descarta las claves que el contrato no tiene", async () => {
+    const [post] = RECORD.posts;
+
+    const posts = await read({
+      body: {
+        story: SLUG,
+        skipped: [],
+        unresolved: [],
+        posts: [{ ...post, extra: true }],
+      },
+    });
+
+    expect(posts).toEqual([post]);
+  });
+
+  it("falla si el registro no dice de qué historia es", async () => {
+    await expect(read({ body: { ...RECORD, story: "" } })).rejects.toThrow(
+      "unexpected shape",
+    );
+  });
+
   it("falla si el registro es de otra historia", async () => {
     await expect(
       read({ body: { ...RECORD, story: "2026-11-19-otra-historia" } }),
