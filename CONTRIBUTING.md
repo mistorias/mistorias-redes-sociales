@@ -99,6 +99,7 @@ pnpm lint:code        # verifica el formato
 pnpm lint:exports     # archivos, exports y dependencias sin uso (knip)
 pnpm test             # tests de integración
 pnpm test:coverage    # tests con el umbral de 90%
+pnpm mutation-test    # mutation testing con el umbral de 75% (ADR 0006)
 ```
 
 El código vive en `src/`, por capas (ver
