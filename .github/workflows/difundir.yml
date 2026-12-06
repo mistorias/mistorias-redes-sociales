@@ -6,22 +6,43 @@ name: Difundir
 # cancela esta ejecución durante la ventana: el paso `if: cancelled()` borra los
 # borradores. Solo ve la llave de Buffer (environment `buffer`, ADR 0004). Al
 # terminar, `registrar` lleva lo que salió al registro de mistorias-contenido.
+# También se lanza a mano con el slug de una propuesta que ya está en main, para
+# los casos que el push no cubre; ver docs/configuracion-inicial.md.
 
 on:
   push:
     branches: [main]
     paths: ["difusiones/*.json"]
+  workflow_dispatch:
+    inputs:
+      slug:
+        description: Slug de la historia (su propuesta debe estar en main)
+        required: true
+        type: string
+      buffer_revisado:
+        description: Revisé Buffer y no hay posts de esta historia sin registrar
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
+# Una difusión a la vez en todo el repo, `registrar` incluido: la siguiente lee
+# el registro que dejó la anterior y no publica dos veces (ADR 0003, paso 7).
+# GitHub deja una sola ejecución en espera: si llega otra, la que esperaba se
+# cancela sin haber empezado.
+concurrency:
+  group: difundir
+  cancel-in-progress: false
+
 jobs:
-  # Solo los archivos agregados: editar una propuesta ya difundida no la vuelve
-  # a difundir.
+  # En un push, solo los archivos agregados: editar una propuesta ya difundida
+  # no la vuelve a difundir. A mano, la propuesta del slug pedido.
   detectar:
     runs-on: ubuntu-latest
     outputs:
-      propuestas: ${{ steps.agregados.outputs.propuestas }}
+      propuestas: ${{ steps.propuestas.outputs.propuestas }}
     steps:
       - name: Clonar
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,14 +50,44 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Propuestas agregadas
-        id: agregados
+      # A mano, todo se valida antes de tocar Buffer. Los datos del formulario
+      # entran por variables de entorno, nunca interpolados en el script.
+      - name: Propuestas a difundir
+        id: propuestas
         env:
+          EVENT: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          SLUG: ${{ inputs.slug }}
+          BUFFER_REVISADO: ${{ inputs.buffer_revisado }}
           BASE: ${{ github.event.before }}
           HEAD: ${{ github.sha }}
         run: |
-          PROPUESTAS=$(git diff --name-only --diff-filter=A "$BASE" "$HEAD" -- \
-            'difusiones/*.json' | jq -R -s -c 'split("\n") | map(select(. != ""))')
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            if [ "$REF" != "refs/heads/main" ]; then
+              echo "::error title=Not main::A manual broadcast runs only from main"
+              exit 1
+            fi
+            if [ "$BUFFER_REVISADO" != "true" ]; then
+              echo "::error title=Buffer not checked::Check that Buffer has no unregistered posts of this story, then tick the box"
+              exit 1
+            fi
+            # `[[ =~ ]]` mira el texto entero; `grep` lo haría línea por línea.
+            if ! [[ "$SLUG" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}(-[a-z0-9]+)+$ ]]; then
+              # Sin repetir el slug: un salto de línea en él colaría un comando
+              # de workflow en el log.
+              echo "::error title=Invalid slug::The slug must look like 2026-12-03-name-of-the-story"
+              exit 1
+            fi
+            PROPUESTA="difusiones/$SLUG.json"
+            if [ ! -f "$PROPUESTA" ]; then
+              echo "::error title=No proposal::$PROPUESTA is not in main"
+              exit 1
+            fi
+            PROPUESTAS=$(jq -n -c --arg propuesta "$PROPUESTA" '[$propuesta]')
+          else
+            PROPUESTAS=$(git diff --name-only --diff-filter=A "$BASE" "$HEAD" -- \
+              'difusiones/*.json' | jq -R -s -c 'split("\n") | map(select(. != ""))')
+          fi
           echo "propuestas=$PROPUESTAS" >> "$GITHUB_OUTPUT"
 
   difundir:
