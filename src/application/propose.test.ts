@@ -1,18 +1,21 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { readStoryFeed } from "../src/infrastructure/feed/story-feed.ts";
-import { createGitHubClient } from "../src/infrastructure/github/client.ts";
-import { proposeBroadcasts } from "../src/application/propose.ts";
+import { readStoryFeed } from "../infrastructure/feed/story-feed.ts";
+import { createGitHubClient } from "../infrastructure/github/client.ts";
+import { proposeBroadcasts } from "./propose.ts";
 import {
   startFakeServer,
   type FakeResponse,
   type FakeServer,
   type RecordedRequest,
-} from "./support/fake-server.ts";
+} from "../../tests/support/fake-server.ts";
 
 const fixture = (path: string): unknown =>
   JSON.parse(
-    readFileSync(new URL(`fixtures/${path}`, import.meta.url), "utf8"),
+    readFileSync(
+      new URL(`../../tests/fixtures/${path}`, import.meta.url),
+      "utf8",
+    ),
   ) as unknown;
 
 const FEED = fixture("feed/historias.json") as {

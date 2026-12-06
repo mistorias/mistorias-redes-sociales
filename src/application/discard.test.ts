@@ -2,13 +2,16 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { discardDrafts } from "../src/application/discard.ts";
-import type { Draft } from "../src/domain/broadcast/draft.ts";
-import { createBufferClient } from "../src/infrastructure/buffer/client.ts";
-import { createBufferPostingPlatform } from "../src/infrastructure/buffer/posting-platform.ts";
-import { createDraftsFile } from "../src/infrastructure/drafts/drafts-file.ts";
-import { startFakeBuffer } from "./support/fake-buffer.ts";
-import { startFakeServer, type FakeServer } from "./support/fake-server.ts";
+import { discardDrafts } from "./discard.ts";
+import type { Draft } from "../domain/broadcast/draft.ts";
+import { createBufferClient } from "../infrastructure/buffer/client.ts";
+import { createBufferPostingPlatform } from "../infrastructure/buffer/posting-platform.ts";
+import { createDraftsFile } from "../infrastructure/drafts/drafts-file.ts";
+import { startFakeBuffer } from "../../tests/support/fake-buffer.ts";
+import {
+  startFakeServer,
+  type FakeServer,
+} from "../../tests/support/fake-server.ts";
 
 let server: FakeServer | undefined;
 afterEach(async () => {
