@@ -45,9 +45,11 @@ flowchart TD
 2. Un script arma el texto de cada red con su plantilla y abre el **PR de
    propuesta de difusión**. Ahí se revisa el texto y, si hace falta, se corrige.
    Hacerlo disponible es el único acto humano; nunca se fusiona solo.
-3. Se crea un **borrador** por red en Buffer y corre la **ventana de
-   cancelación**. Para frenar la difusión, cancela la ejecución en Actions
-   (_Cancel workflow_ o `gh run cancel`): no sale nada.
+3. Al fusionarse la propuesta, el workflow **Difundir** crea un **borrador** por
+   red en Buffer y corre la **ventana de cancelación**. La hora en que cierra
+   sale en el log del paso «Difundir» de esa ejecución. Para frenar la difusión,
+   cancela la ejecución en Actions (_Cancel workflow_ o `gh run cancel`): se
+   borran los borradores y no sale nada.
 4. Si no cancelas, los borradores se agendan dos minutos después. El job
    consulta si ya salieron y abre el **PR de registro** en
    `mistorias-contenido`.
@@ -82,10 +84,11 @@ gate de carpetas de historia ya acepta `difusion.json`
 La primera difusión de este flujo es la de las historias publicadas desde el 1
 de diciembre de 2026 (`BROADCAST_SINCE`); las anteriores no se proponen.
 
-Siguiente tarea de código: las plantillas por red, el script que arma los
-textos, los jobs `proponer`, `difundir` y `registrar`, y sus tests de
-integración
+Hecho en código: las plantillas por red, el script que arma los textos, los jobs
+`proponer` y `difundir`, el smoke test de Buffer y sus tests de integración
 ([ADR 0005](docs/adr/0005-tests-de-integracion-con-servidor-falso.md)).
+Siguiente: el job `registrar` y el vigía de
+[docs/monitoreo.md](docs/monitoreo.md).
 
 ## Qué va a haber aquí
 
