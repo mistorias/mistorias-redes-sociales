@@ -4,20 +4,26 @@
 import type { Draft } from "../domain/broadcast/draft.ts";
 import type { DraftLog, PostingPlatform } from "./ports.ts";
 
-export type DiscardResult = {
+type DiscardResult = {
   readonly discarded: readonly Draft[];
   readonly failed: readonly { draft: Draft; error: string }[];
 };
 
-// Intenta todos aunque alguno falle: cada borrador que queda es uno que alguien
-// tendría que borrar a mano.
-export const discardEach = async (
-  platform: PostingPlatform,
-  drafts: readonly Draft[],
-): Promise<DiscardResult> => {
+// Borra los borradores dados o, si no se dan, los de la nota. Intenta todos
+// aunque alguno falle, y en la nota quedan solo los que no pudo borrar: cada
+// uno es un borrador que alguien tendría que borrar a mano.
+export const discardDrafts = async ({
+  platform,
+  draftLog,
+  drafts,
+}: {
+  readonly platform: PostingPlatform;
+  readonly draftLog: DraftLog;
+  readonly drafts?: readonly Draft[];
+}): Promise<DiscardResult> => {
   const discarded: Draft[] = [];
   const failed: { draft: Draft; error: string }[] = [];
-  for (const draft of drafts) {
+  for (const draft of drafts ?? (await draftLog.read())) {
     try {
       await platform.discard(draft);
       discarded.push(draft);
@@ -28,18 +34,6 @@ export const discardEach = async (
       });
     }
   }
+  await draftLog.write(failed.map(({ draft }) => draft));
   return { discarded, failed };
-};
-
-// Solo quedan anotados los que no se pudieron borrar, para volver a intentarlo.
-export const discardDrafts = async ({
-  platform,
-  draftLog,
-}: {
-  readonly platform: PostingPlatform;
-  readonly draftLog: DraftLog;
-}): Promise<DiscardResult> => {
-  const result = await discardEach(platform, await draftLog.read());
-  await draftLog.write(result.failed.map(({ draft }) => draft));
-  return result;
 };
