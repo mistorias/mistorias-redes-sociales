@@ -6,14 +6,14 @@ import { defineConfig } from "vitest/config";
 // los jobs.
 export default defineConfig({
   test: {
-    include: ["tests/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "tests/**/*.test.ts"],
     // El código llega en los PRs siguientes del stack; hasta entonces no hay
     // tests que correr y la CI no debe fallar por eso.
     passWithNoTests: true,
     coverage: {
       provider: "v8",
       include: ["src/**/*.ts"],
-      exclude: ["src/cli/**"],
+      exclude: ["src/cli/**", "src/**/*.test.ts"],
       thresholds: { lines: 90, functions: 90, branches: 90, statements: 90 },
     },
   },

@@ -1,8 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  broadcastNetworks,
-  type RecordedPost,
-} from "../src/domain/broadcast/record.ts";
+import { broadcastNetworks, type RecordedPost } from "./record.ts";
 
 const entry = (
   network: RecordedPost["network"],

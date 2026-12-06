@@ -75,8 +75,10 @@ Ese código sigue los mismos principios de mistorias-web:
        con Buffer, GitHub y el feed del sitio.
      - `cli/`: los puntos de entrada, que leen el entorno y arman las piezas.
    - La regla es que `domain/` no importa de ninguna otra capa, y `application/`
-     no importa de `infrastructure/`. Los tests viven en `tests/`, sin repetir
-     las carpetas.
+     no importa de `infrastructure/`. Cada test vive junto al archivo que
+     verifica, con el mismo nombre y `.test.ts` (`discard.ts` y
+     `discard.test.ts`). En `tests/` quedan solo lo compartido (`support/`,
+     `fixtures/`) y los tests de lo que no está en `src/`.
 
 4. **Alta Cohesión, Bajo Acoplamiento**
    - La funcionalidad relacionada se agrupa junta

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pickHashtags, toHashtag } from "../src/domain/proposal/hashtags.ts";
+import { pickHashtags, toHashtag } from "./hashtags.ts";
 
 describe("toHashtag", () => {
   it("pasa un tema en kebab-case a camelCase con # al frente", () => {

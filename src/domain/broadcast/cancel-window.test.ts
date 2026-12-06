@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   CancelWindowError,
   parseCancelWindowSeconds,
-} from "../src/domain/broadcast/cancel-window.ts";
+} from "./cancel-window.ts";
 
 describe("parseCancelWindowSeconds", () => {
   it.each([[undefined], [""], ["   "]])(
