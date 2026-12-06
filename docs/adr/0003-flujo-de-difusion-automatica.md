@@ -168,6 +168,9 @@ flowchart TD
    `stories/<slug>/difusion.json` (contrato en `docs/registro-de-difusion.md` de
    ese repo) y el estado `difundido` o `fallido`. Registra el texto releído de
    Buffer, que es el que salió. Si se canceló `difundir`, `registrar` no corre.
+   Un post que sigue agendado al tope, o que Buffer da en un estado que no
+   lleva a ninguno de los dos (_Desconocido_, como uno que volvió a borrador),
+   no se registra: queda en Buffer y el job falla para que el equipo lo revise.
    Un fallo no se reintenta solo: queda registrado y a la vista. El registro ya
    no lleva `utmCampaign`: el enlace solo trae `utm_source` y ese campo no
    tendría de dónde salir. mistorias-web ya lo quitó de su esquema
