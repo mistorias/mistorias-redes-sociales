@@ -4,7 +4,8 @@ name: Difundir
 # agrega un `difusiones/<slug>.json`, crea los borradores en Buffer, espera la
 # ventana de cancelación, los agenda y confirma si salieron. Para cancelar, se
 # cancela esta ejecución durante la ventana: el paso `if: cancelled()` borra los
-# borradores. Solo ve la llave de Buffer (environment `buffer`, ADR 0004).
+# borradores. Solo ve la llave de Buffer (environment `buffer`, ADR 0004). Al
+# terminar, `registrar` lleva lo que salió al registro de mistorias-contenido.
 
 on:
   push:
@@ -104,3 +105,70 @@ jobs:
           path: broadcast-result.json
           if-no-files-found: ignore
           retention-days: 30
+
+  # Lleva lo que salió al registro de la historia en mistorias-contenido, por
+  # PR (ADR 0003, paso 6). Corre aunque una difusión falle, para registrar lo
+  # que sí salió; no corre si se canceló. Solo ve la App registro (environment
+  # `registro`, ADR 0004), no la llave de Buffer.
+  registrar:
+    needs: [detectar, difundir]
+    # `!cancelled()` en lugar del `success()` implícito: corre aunque
+    # `difundir` falle. Sin propuestas detectadas no hay matriz que armar.
+    if: >-
+      ${{ !cancelled() && needs.detectar.result == 'success' &&
+      needs.detectar.outputs.propuestas != '[]' }}
+    runs-on: ubuntu-latest
+    environment: registro
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        propuesta: ${{ fromJSON(needs.detectar.outputs.propuestas) }}
+    steps:
+      - name: Clonar
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # pnpm sale de corepack, como en CI: sin acción de terceros.
+      - name: Instalar pnpm
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Historia
+        id: historia
+        env:
+          PROPUESTA: ${{ matrix.propuesta }}
+        run: echo "slug=$(basename "$PROPUESTA" .json)" >> "$GITHUB_OUTPUT"
+
+      # No hay artefacto si la difusión falló antes de escribir el resultado:
+      # `pnpm register` lo toma como nada que registrar.
+      - name: Bajar el resultado
+        continue-on-error: true
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: resultado-${{ steps.historia.outputs.slug }}
+
+      # El token vence en una hora y solo alcanza a mistorias-contenido.
+      - name: Token de la App registro
+        id: app
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.SOCIAL_RECORD_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.SOCIAL_RECORD_BOT_PRIVATE_KEY }}
+          owner: mistorias
+          repositories: mistorias-contenido
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Registrar
+        run: pnpm register "$PROPUESTA"
+        env:
+          PROPUESTA: ${{ matrix.propuesta }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}

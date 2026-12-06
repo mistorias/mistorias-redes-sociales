@@ -85,9 +85,11 @@ La primera difusión de este flujo es la de las historias publicadas desde el 1
 de diciembre de 2026 (`BROADCAST_SINCE`); las anteriores no se proponen.
 
 Hecho en código: las plantillas por red, el script que arma los textos, los jobs
-`proponer` y `difundir`, el smoke test de Buffer y sus tests de integración
+`proponer`, `difundir` y `registrar`, el smoke test de Buffer y sus tests de
+integración
 ([ADR 0005](docs/adr/0005-tests-de-integracion-con-servidor-falso.md)).
-Siguiente: el job `registrar` y el vigía de
+Siguiente: cerrar los posts que `difundir` no alcanza a confirmar (hoy quedan
+agendados en Buffer, sin registro, y el job falla) y el vigía de
 [docs/monitoreo.md](docs/monitoreo.md).
 
 ## Qué va a haber aquí
