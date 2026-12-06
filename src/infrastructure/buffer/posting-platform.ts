@@ -14,28 +14,24 @@ import { BufferError } from "./errors.ts";
 // se olvidara, no llegaría a salir (un borrador no se publica).
 const DRAFT_PLACEHOLDER_DAYS = 30;
 
+// En la cola, a la espera de salir. `needs_approval` también: espera que
+// alguien lo apruebe en Buffer.
+const WAITING = new Set(["scheduled", "sending", "needs_approval"]);
+
+const stateOf = ({ status }: BufferPost): PostOutcome["state"] => {
+  if (status === "sent") return "difundido";
+  if (status === "error") return "fallido";
+  return WAITING.has(status) ? "agendado" : "desconocido";
+};
+
 const outcomeOf = (post: BufferPost): PostOutcome => {
-  if (post.status === "sent") {
-    return {
-      state: "difundido",
-      text: post.text,
-      publishedAt: post.sentAt,
-      error: null,
-    };
-  }
-  if (post.status === "error") {
-    return {
-      state: "fallido",
-      text: post.text,
-      publishedAt: null,
-      error: post.errorMessage,
-    };
-  }
+  const state = stateOf(post);
   return {
-    state: "agendado",
+    state,
     text: post.text,
-    publishedAt: null,
-    error: null,
+    publishedAt: state === "difundido" ? post.sentAt : null,
+    error: state === "fallido" ? post.errorMessage : null,
+    platformStatus: post.status,
   };
 };
 
