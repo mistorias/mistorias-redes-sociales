@@ -26,6 +26,10 @@ export type RegisterResult = {
   readonly pull: PullRequest | null;
 };
 
+// La rama del PR de registro de una historia. La lee también `difundir`, para
+// no volver a publicar lo que espera ahí sin fusionar.
+export const recordBranch = (slug: string) => `registro/${slug}`;
+
 const recordPath = (slug: string) => `stories/${slug}/difusion.json`;
 
 // `chore` y no `feat`: el registro no cambia nada que el lector vea (la web
@@ -61,7 +65,7 @@ export const registerBroadcast = async ({
   if (posts.length === 0) return { added: [], pull: null };
 
   const path = recordPath(story);
-  const branch = `registro/${story}`;
+  const branch = recordBranch(story);
   // Un PR de registro sin fusionar ya tiene entradas que main no tiene: se
   // suma a ese.
   const open = await github.openPullRequest(branch);

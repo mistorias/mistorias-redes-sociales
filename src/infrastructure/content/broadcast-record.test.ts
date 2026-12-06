@@ -21,8 +21,16 @@ afterEach(async () => {
   server = undefined;
 });
 
-const read = async (response: FakeResponse) => {
-  server = await startFakeServer(() => response);
+const MAIN = `/refs/heads/main/stories/${SLUG}/difusion.json`;
+const PENDING = `/refs/heads/registro/${SLUG}/stories/${SLUG}/difusion.json`;
+const NOT_FOUND: FakeResponse = { status: 404, body: "404: Not Found" };
+
+// `response` es lo que responde main; `pending`, la rama del PR de registro
+// abierto, que por omisión no existe.
+const read = async (response: FakeResponse, pending = NOT_FOUND) => {
+  server = await startFakeServer(({ path }) =>
+    path === PENDING ? pending : response,
+  );
   return readBroadcastRecord(server.url, SLUG);
 };
 
@@ -30,8 +38,9 @@ describe("readBroadcastRecord", () => {
   it("lee el registro de la carpeta de la historia en mistorias-contenido", async () => {
     const posts = await read({ body: RECORD });
 
-    expect(server?.requests.map(({ path }) => path)).toEqual([
-      `/stories/${SLUG}/difusion.json`,
+    expect(server?.requests.map(({ path }) => path).sort()).toEqual([
+      MAIN,
+      PENDING,
     ]);
     expect(posts).toEqual([
       {
@@ -56,7 +65,35 @@ describe("readBroadcastRecord", () => {
   });
 
   it("devuelve un registro vacío si la historia todavía no tiene uno", async () => {
-    expect(await read({ status: 404, body: "404: Not Found" })).toEqual([]);
+    expect(await read(NOT_FOUND)).toEqual([]);
+  });
+
+  // Lo que ya salió pero espera en un PR de registro sin fusionar también
+  // cuenta: si no, otra corrida lo volvería a publicar.
+  it("suma lo que el PR de registro abierto trae y main todavía no", async () => {
+    const [instagram, x] = RECORD.posts;
+    const facebook = {
+      ...instagram,
+      network: "facebook",
+      bufferId: "6710a1000000000000000003",
+    };
+
+    const posts = await read(
+      { body: RECORD },
+      { body: { ...RECORD, posts: [instagram, x, facebook] } },
+    );
+
+    expect(posts).toEqual([instagram, x, facebook]);
+  });
+
+  it("cuenta el PR de registro de la primera difusión, aún sin nada en main", async () => {
+    expect(await read(NOT_FOUND, { body: RECORD })).toEqual(RECORD.posts);
+  });
+
+  it("falla si la rama del PR de registro responde con otro error", async () => {
+    await expect(
+      read({ body: RECORD }, { status: 500, body: "" }),
+    ).rejects.toThrow("answered HTTP 500");
   });
 
   it("falla si el repositorio responde con otro error", async () => {
