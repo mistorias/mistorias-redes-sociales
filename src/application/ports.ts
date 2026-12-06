@@ -48,6 +48,8 @@ type DraftRequest = {
 // La plataforma donde viven los posts mientras se difunde (hoy, Buffer). Habla
 // en el vocabulario del dominio: quien la implementa traduce a su API.
 export type PostingPlatform = {
+  // Como la conoce el equipo, para los mensajes: la aplicación no la nombra.
+  readonly name: string;
   // Las redes que la plataforma puede usar ahora: las desconectadas o
   // bloqueadas no aparecen.
   readonly connectedNetworks: readonly Network[];

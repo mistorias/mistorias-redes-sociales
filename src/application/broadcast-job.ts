@@ -9,15 +9,20 @@ import {
 } from "../domain/broadcast/record.ts";
 import type { Network } from "../domain/proposal/proposal.ts";
 import { scheduleBroadcast, type BroadcastOptions } from "./broadcast.ts";
-import { confirmBroadcast } from "./confirm.ts";
+import { confirmBroadcast, type UnresolvedPost } from "./confirm.ts";
 
 export type BroadcastResult = {
   readonly story: string;
+  // El nombre de la plataforma donde quedaron los posts, para el resumen.
+  readonly platform: string;
   // Las redes que ya tenían una difusión registrada.
   readonly skipped: readonly Network[];
   readonly posts: readonly RecordedPost[];
-  // Siguen agendados en Buffer: no se registran (ADR 0003, paso 6).
-  readonly unresolved: readonly { network: Network; bufferId: string }[];
+  // Sin estado final en Buffer: no se registran (ADR 0003, paso 6).
+  readonly unresolved: readonly (Pick<
+    UnresolvedPost,
+    "network" | "state" | "platformStatus"
+  > & { readonly bufferId: string })[];
 };
 
 export type BroadcastJobOptions = Omit<BroadcastOptions, "alreadyBroadcast"> & {
@@ -34,7 +39,11 @@ export const runBroadcast = async ({
     ...options,
     alreadyBroadcast: skipped,
   });
-  const base = { story: options.proposal.story, skipped };
+  const base = {
+    story: options.proposal.story,
+    platform: options.platform.name,
+    skipped,
+  };
   if (scheduled.length === 0) return { ...base, posts: [], unresolved: [] };
 
   const confirmation = await confirmBroadcast({
@@ -48,10 +57,14 @@ export const runBroadcast = async ({
   return {
     ...base,
     posts: confirmation.posts,
-    unresolved: unresolved.map(({ network, reference }) => ({
-      network,
-      bufferId: reference,
-    })),
+    unresolved: unresolved.map(
+      ({ network, reference, state, platformStatus }) => ({
+        network,
+        bufferId: reference,
+        state,
+        platformStatus,
+      }),
+    ),
   };
 };
 
@@ -66,11 +79,13 @@ const LIMA_TIME = new Intl.DateTimeFormat("es-PE", {
 
 export const windowNotice = ({
   story,
+  platform,
   drafts,
   closesAt,
   runUrl,
 }: {
   readonly story: string;
+  readonly platform: string;
   readonly drafts: readonly Draft[];
   readonly closesAt: string;
   // Ausente si no corre en Actions.
@@ -83,12 +98,13 @@ export const windowNotice = ({
       "(hora de Lima)" +
       (runUrl ? `, cancelando [esta ejecución](${runUrl}).` : "."),
     "",
-    "Borradores en Buffer:",
+    `Borradores en ${platform}:`,
     "",
     ...drafts.map(({ network, reference }) => `- ${network}: \`${reference}\``),
   ].join("\n");
 
 export const resultSummary = ({
+  platform,
   skipped,
   posts,
   unresolved,
@@ -100,8 +116,11 @@ export const resultSummary = ({
       (network) => `- ${network}: ya difundida antes, no se volvió a difundir`,
     ),
     ...posts.map(({ network, status }) => `- ${network}: ${status}`),
-    ...unresolved.map(
-      ({ network, bufferId }) =>
-        `- ${network}: sin resolver en Buffer (\`${bufferId}\`)`,
+    ...unresolved.map(({ network, bufferId, state, platformStatus }) =>
+      state === "agendado"
+        ? `- ${network}: sin confirmar, sigue en ${platform} como ` +
+          `\`${platformStatus}\` (\`${bufferId}\`)`
+        : `- ${network}: ${platform} da un estado desconocido ` +
+          `(\`${platformStatus}\`), hay que revisarlo a mano (\`${bufferId}\`)`,
     ),
   ].join("\n");

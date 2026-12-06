@@ -56,7 +56,7 @@ El job que abre el issue es aparte y tiene `issues: write` y nada más. Así
 | Historia publicada sin propuesta ni PR abierto                      | 24 h      | Es el caso que `proponer` no ve si deja de correr.                     |
 | Propuesta sin hacer disponible (merge)                              | 36 h      | La historia se enfría; decidir fusionar o cerrar es tuyo.              |
 | `difundir` falla o se cancela sin que lo hayas pedido               | al fallar | Puede haber borradores sueltos en Buffer.                              |
-| Un post queda sin resolver tras el tope de espera                   | al fallar | Es el único caso que necesita una persona: hay que mirar Buffer.       |
+| Un post queda sin resolver: agendado tras el tope o desconocido     | al fallar | Es el único caso que necesita una persona: hay que mirar Buffer.       |
 | Difusión agendada sin PR de registro                                | 12 h      | Salió algo y nadie lo ha registrado.                                   |
 | El propio vigía deja de correr                                      | —         | GitHub desactiva los workflows programados tras 60 días sin actividad. |
 

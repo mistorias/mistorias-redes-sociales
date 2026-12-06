@@ -76,6 +76,12 @@ const postWith = (change: Record<string, unknown>): Answers => {
 const draft: Draft = { network: "x", reference: "post-1", text: "Hola" };
 
 describe("createBufferPostingPlatform", () => {
+  it("se presenta como Buffer, el nombre que ve el equipo", async () => {
+    const platform = await platformWith({ ListChannels: channelsAnswer });
+
+    expect(platform.name).toBe("Buffer");
+  });
+
   it("expone las redes con canal conectado", async () => {
     const platform = await platformWith({ ListChannels: channelsAnswer });
 

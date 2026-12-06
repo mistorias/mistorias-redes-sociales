@@ -57,6 +57,7 @@ export const createBufferPostingPlatform = async ({
     ).toISOString();
 
   return {
+    name: "Buffer",
     connectedNetworks: usable.map(({ network }) => network),
 
     createDraft: async ({ network, text, image }) => {
