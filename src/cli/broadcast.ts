@@ -98,11 +98,11 @@ main({
     const summaryPath = env.GITHUB_STEP_SUMMARY;
     if (summaryPath) await appendFile(summaryPath, `${summary}\n`);
 
-    // Lo que quedó sin resolver no se registra: queda en Buffer y se cierra
-    // con el `workflow_dispatch` de `registrar`.
+    // Lo que quedó sin estado final no se registra: queda en Buffer, y el
+    // job falla para que el equipo lo revise.
     if (result.unresolved.length > 0) {
       console.error(
-        `::error title=Unconfirmed broadcast::${result.unresolved.length} post(s) still scheduled in Buffer`,
+        `::error title=Unconfirmed broadcast::${result.unresolved.length} post(s) without a final state in Buffer`,
       );
       process.exitCode = 1;
     }

@@ -129,7 +129,14 @@ describe("runBroadcast", () => {
     const result = await run();
 
     expect(result.posts.map(({ network }) => network)).toEqual(["instagram"]);
-    expect(result.unresolved).toEqual([{ network: "x", bufferId: "post-2" }]);
+    expect(result.unresolved).toEqual([
+      {
+        network: "x",
+        bufferId: "post-2",
+        state: "agendado",
+        platformStatus: "scheduled",
+      },
+    ]);
   });
 
   it("salta las redes que el registro ya da por difundidas", async () => {
@@ -205,7 +212,14 @@ describe("resultSummary", () => {
         story: SLUG,
         skipped: ["instagram"],
         posts: [{ ...INSTAGRAM_DONE, network: "facebook", status: "fallido" }],
-        unresolved: [{ network: "x", bufferId: "post-2" }],
+        unresolved: [
+          {
+            network: "x",
+            bufferId: "post-2",
+            state: "agendado",
+            platformStatus: "needs_approval",
+          },
+        ],
       }),
     ).toBe(
       [
@@ -213,7 +227,32 @@ describe("resultSummary", () => {
         "",
         "- instagram: ya difundida antes, no se volvió a difundir",
         "- facebook: fallido",
-        "- x: sin resolver en Buffer (`post-2`)",
+        "- x: sin confirmar, sigue en Buffer como `needs_approval` (`post-2`)",
+      ].join("\n"),
+    );
+  });
+
+  it("pide revisar a mano un post con un estado desconocido", () => {
+    expect(
+      resultSummary({
+        story: SLUG,
+        skipped: [],
+        posts: [],
+        unresolved: [
+          {
+            network: "x",
+            bufferId: "post-2",
+            state: "desconocido",
+            platformStatus: "draft",
+          },
+        ],
+      }),
+    ).toBe(
+      [
+        "## Resultado",
+        "",
+        "- x: Buffer da un estado desconocido (`draft`), hay que revisarlo a " +
+          "mano (`post-2`)",
       ].join("\n"),
     );
   });

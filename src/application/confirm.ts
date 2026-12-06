@@ -13,7 +13,7 @@ const POLL_DELAYS_MS = [30, 60, 120, 240, 480].map((s) => s * 1000);
 // `desconocido` si la plataforma lo dio en un estado que no lleva a ninguno.
 // No se registra: el contrato del registro solo admite `difundido` y
 // `fallido`.
-type UnresolvedPost = ScheduledPost & {
+export type UnresolvedPost = ScheduledPost & {
   readonly state: "agendado" | "desconocido";
   readonly platformStatus: string;
 };
