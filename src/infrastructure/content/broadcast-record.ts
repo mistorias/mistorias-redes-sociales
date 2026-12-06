@@ -8,18 +8,23 @@ import type { RecordedPost } from "../../domain/broadcast/record.ts";
 export const DEFAULT_CONTENT_URL =
   "https://raw.githubusercontent.com/mistorias/mistorias-contenido/main";
 
-// El contrato de docs/registro-de-difusion.md de mistorias-contenido.
+// El contrato de docs/registro-de-difusion.md de mistorias-contenido, con las
+// reglas con que lo valida mistorias-web (src/lib/content/story-broadcast.ts),
+// salvo una: la web rechaza claves de más y aquí se descartan, porque este
+// esquema también valida el resultado de `difundir`, que trae `skipped` y
+// `unresolved`. Lo que se escribe sale de lo validado, sin claves de más, así
+// que cumple también el esquema estricto de la web.
 const RecordSchema = z.object({
-  story: z.string(),
+  story: z.string().min(1),
   posts: z.array(
     z.object({
       network: z.enum(["facebook", "instagram", "x"]),
       bufferId: z.string().min(1),
       status: z.enum(["difundido", "fallido"]),
-      scheduledAt: z.string(),
-      publishedAt: z.string().nullable(),
-      text: z.string(),
-      url: z.string(),
+      scheduledAt: z.iso.datetime({ offset: true }),
+      publishedAt: z.iso.datetime({ offset: true }).nullable(),
+      text: z.string().min(1),
+      url: z.url(),
     }) satisfies z.ZodType<RecordedPost>,
   ),
 });
