@@ -2,7 +2,7 @@ import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { readProposalFile } from "../src/infrastructure/proposal/proposal-file.ts";
+import { readProposalFile } from "./proposal-file.ts";
 
 const SLUG = "2026-12-03-jhair-tiene-clases";
 const PAGE = `https://mistorias.pe/historias/${SLUG}/`;

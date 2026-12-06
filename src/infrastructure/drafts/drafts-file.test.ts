@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { createDraftsFile } from "../src/infrastructure/drafts/drafts-file.ts";
+import { createDraftsFile } from "./drafts-file.ts";
 
 const freshPath = () =>
   join(mkdtempSync(join(tmpdir(), "borradores-")), "drafts.json");
