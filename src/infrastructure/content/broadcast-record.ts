@@ -47,7 +47,13 @@ export const parseBroadcastRecord = (
   source: string,
   slug: string,
 ): readonly RecordedPost[] => {
-  const parsed = RecordSchema.safeParse(JSON.parse(content));
+  let json: unknown;
+  try {
+    json = JSON.parse(content);
+  } catch {
+    throw new Error(`The broadcast record ${source} is not valid JSON`);
+  }
+  const parsed = RecordSchema.safeParse(json);
   if (!parsed.success) {
     throw new Error(
       `The broadcast record ${source} has an unexpected shape: ${z.prettifyError(parsed.error)}`,
