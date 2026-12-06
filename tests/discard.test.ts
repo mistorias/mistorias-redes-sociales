@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { discardLoggedDrafts } from "../src/application/discard.ts";
+import { discardDrafts } from "../src/application/discard.ts";
 import type { Draft } from "../src/domain/broadcast/draft.ts";
 import { createBufferClient } from "../src/infrastructure/buffer/client.ts";
 import { createBufferPostingPlatform } from "../src/infrastructure/buffer/posting-platform.ts";
@@ -49,11 +49,11 @@ const setup = async (logged: readonly Draft[]) => {
   return {
     buffer,
     draftLog,
-    discard: () => discardLoggedDrafts({ platform, draftLog }),
+    discard: () => discardDrafts({ platform, draftLog }),
   };
 };
 
-describe("discardLoggedDrafts", () => {
+describe("discardDrafts", () => {
   it("borra en Buffer los borradores anotados y vacía la nota", async () => {
     const { buffer, draftLog, discard } = await setup(DRAFTS);
 

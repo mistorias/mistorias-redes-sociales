@@ -32,7 +32,7 @@ export const discardEach = async (
 };
 
 // Solo quedan anotados los que no se pudieron borrar, para volver a intentarlo.
-export const discardLoggedDrafts = async ({
+export const discardDrafts = async ({
   platform,
   draftLog,
 }: {

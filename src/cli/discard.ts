@@ -1,13 +1,13 @@
 // Punto de entrada del paso `if: cancelled()` del job `difundir` (ADR 0003,
 // paso 4): borra los borradores anotados en drafts.json.
 
-import { discardLoggedDrafts } from "../application/discard.ts";
+import { discardDrafts } from "../application/discard.ts";
 import { createBufferClient } from "../infrastructure/buffer/client.ts";
 import { createBufferPostingPlatform } from "../infrastructure/buffer/posting-platform.ts";
 import { createDraftsFile } from "../infrastructure/drafts/drafts-file.ts";
 import { DEFAULT_BUFFER_API_URL, required } from "./env.ts";
 
-const { discarded, failed } = await discardLoggedDrafts({
+const { discarded, failed } = await discardDrafts({
   platform: await createBufferPostingPlatform({
     client: createBufferClient({
       apiUrl: process.env.BUFFER_API_URL || DEFAULT_BUFFER_API_URL,
