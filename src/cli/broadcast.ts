@@ -6,7 +6,7 @@ import { appendFile, writeFile } from "node:fs/promises";
 import {
   resultSummary,
   runBroadcast,
-  windowSummary,
+  windowNotice,
 } from "../application/broadcast-job.ts";
 import { parseCancelWindowSeconds } from "../domain/broadcast/cancel-window.ts";
 import { createBufferClient } from "../infrastructure/buffer/client.ts";
@@ -74,7 +74,7 @@ async function main({
     // corre. GitHub muestra el resumen del job cuando el job termina, con la
     // ventana ya cerrada.
     announce: async ({ drafts, closesAt }) => {
-      log(windowSummary({ story: proposal.story, drafts, closesAt, runUrl }));
+      log(windowNotice({ story: proposal.story, drafts, closesAt, runUrl }));
     },
   });
 }

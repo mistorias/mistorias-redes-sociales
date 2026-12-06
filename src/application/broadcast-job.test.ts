@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { resultSummary, runBroadcast, windowSummary } from "./broadcast-job.ts";
+import { resultSummary, runBroadcast, windowNotice } from "./broadcast-job.ts";
 import type { RecordedPost } from "../domain/broadcast/record.ts";
 import type { Proposal } from "../domain/proposal/proposal.ts";
 import { createBufferClient } from "../infrastructure/buffer/client.ts";
@@ -159,10 +159,10 @@ describe("runBroadcast", () => {
   });
 });
 
-describe("windowSummary", () => {
+describe("windowNotice", () => {
   it("dice hasta qué hora de Lima se puede cancelar y dónde", () => {
     expect(
-      windowSummary({
+      windowNotice({
         story: SLUG,
         drafts: [
           { network: "instagram", reference: "post-1", text: "Texto" },
@@ -189,7 +189,7 @@ describe("windowSummary", () => {
 
   it("no enlaza la ejecución si corre fuera de Actions", () => {
     expect(
-      windowSummary({
+      windowNotice({
         story: SLUG,
         drafts: [],
         closesAt: "2026-12-05T15:01:00.000Z",
