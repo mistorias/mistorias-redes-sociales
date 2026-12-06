@@ -1,0 +1,106 @@
+name: Difundir
+
+# Difunde cada propuesta aprobada (ADR 0003, pasos 3 a 6): cuando un push a main
+# agrega un `difusiones/<slug>.json`, crea los borradores en Buffer, espera la
+# ventana de cancelación, los agenda y confirma si salieron. Para cancelar, se
+# cancela esta ejecución durante la ventana: el paso `if: cancelled()` borra los
+# borradores. Solo ve la llave de Buffer (environment `buffer`, ADR 0004).
+
+on:
+  push:
+    branches: [main]
+    paths: ["difusiones/*.json"]
+
+permissions:
+  contents: read
+
+jobs:
+  # Solo los archivos agregados: editar una propuesta ya difundida no la vuelve
+  # a difundir.
+  detectar:
+    runs-on: ubuntu-latest
+    outputs:
+      propuestas: ${{ steps.agregados.outputs.propuestas }}
+    steps:
+      - name: Clonar
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+
+      - name: Propuestas agregadas
+        id: agregados
+        env:
+          BASE: ${{ github.event.before }}
+          HEAD: ${{ github.sha }}
+        run: |
+          PROPUESTAS=$(git diff --name-only --diff-filter=A "$BASE" "$HEAD" -- \
+            'difusiones/*.json' | jq -R -s -c 'split("\n") | map(select(. != ""))')
+          echo "propuestas=$PROPUESTAS" >> "$GITHUB_OUTPUT"
+
+  difundir:
+    needs: detectar
+    if: needs.detectar.outputs.propuestas != '[]'
+    runs-on: ubuntu-latest
+    environment: buffer
+    # Ventana de hasta una hora, más dos minutos hasta la hora agendada y unos
+    # 15 de confirmación.
+    timeout-minutes: 90
+    strategy:
+      # Una propuesta que falla no cancela las demás. Cancelar la ejecución, en
+      # cambio, cancela todas las del mismo push: GitHub no cancela un solo job.
+      fail-fast: false
+      matrix:
+        propuesta: ${{ fromJSON(needs.detectar.outputs.propuestas) }}
+    env:
+      BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+      BUFFER_ORGANIZATION_ID: ${{ vars.BUFFER_ORGANIZATION_ID }}
+    steps:
+      - name: Clonar
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # pnpm sale de corepack, como en CI: sin acción de terceros.
+      - name: Instalar pnpm
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Historia
+        id: historia
+        env:
+          PROPUESTA: ${{ matrix.propuesta }}
+        run: echo "slug=$(basename "$PROPUESTA" .json)" >> "$GITHUB_OUTPUT"
+
+      # El aviso de la ventana, con la hora en que cierra, sale en el log de
+      # este paso.
+      - name: Difundir
+        env:
+          PROPUESTA: ${{ matrix.propuesta }}
+          # Opcional: vacía, la ventana dura 60 segundos.
+          BROADCAST_CANCEL_WINDOW_SECONDS:
+            ${{ vars.BROADCAST_CANCEL_WINDOW_SECONDS }}
+        run: pnpm broadcast "$PROPUESTA"
+
+      # Borra los borradores que anotó `drafts.json` si se canceló la ejecución.
+      # GitHub da pocos minutos para este paso: sin verificar con una
+      # cancelación real (ADR 0003).
+      - name: Borrar los borradores de una difusión cancelada
+        if: cancelled()
+        run: pnpm discard
+
+      # Para el job `registrar`. No se sube si la difusión se canceló.
+      - name: Subir el resultado
+        if: success() || failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: resultado-${{ steps.historia.outputs.slug }}
+          path: broadcast-result.json
+          if-no-files-found: ignore
+          retention-days: 30
