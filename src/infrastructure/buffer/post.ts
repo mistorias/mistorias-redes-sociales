@@ -6,14 +6,9 @@ import { z } from "zod";
 export const PostSchema = z
   .object({
     id: z.string().min(1),
-    status: z.enum([
-      "draft",
-      "scheduled",
-      "sending",
-      "sent",
-      "error",
-      "needs_approval",
-    ]),
+    // Cualquier texto: un estado que Buffer agregue no debe tumbar la
+    // confirmación. Los que se conocen se traducen en posting-platform.ts.
+    status: z.string().min(1),
     text: z.string(),
     dueAt: z.string().nullable(),
     sentAt: z.string().nullable(),

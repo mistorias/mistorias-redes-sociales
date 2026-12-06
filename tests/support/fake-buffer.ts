@@ -15,7 +15,8 @@ export type FakePost = {
   id: string;
   channelId: string;
   channelService: string;
-  status: "draft" | "scheduled" | "sending" | "sent" | "error";
+  // Un texto cualquiera, para probar también estados que Buffer agregue.
+  status: string;
   text: string;
   dueAt: string | null;
   sentAt: string | null;

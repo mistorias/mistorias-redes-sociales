@@ -213,7 +213,12 @@ describe("createBufferPostingPlatform", () => {
   it.each([
     ["scheduled", "agendado"],
     ["sending", "agendado"],
+    ["needs_approval", "agendado"],
     ["sent", "difundido"],
+    // Un post que volvió a borrador no sale solo.
+    ["draft", "desconocido"],
+    // Un estado que Buffer agregue después no tumba la difusión.
+    ["archived", "desconocido"],
   ])("traduce el estado %s de Buffer a %s", async (status, state) => {
     const platform = await platformWith({
       ListChannels: channelsAnswer,
@@ -223,6 +228,7 @@ describe("createBufferPostingPlatform", () => {
     const outcome = await platform.readOutcome(draft);
 
     expect(outcome.state).toBe(state);
+    expect(outcome.platformStatus).toBe(status);
     expect(outcome.error).toBeNull();
   });
 
@@ -250,6 +256,7 @@ describe("createBufferPostingPlatform", () => {
       text: "[Prueba interna de Mistorias — no publicar] Spike #11. Si ves esto en la cola de Buffer, bórralo.",
       publishedAt: "2026-12-01T15:03:12.000Z",
       error: null,
+      platformStatus: "sent",
     });
   });
 

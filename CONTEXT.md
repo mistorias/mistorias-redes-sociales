@@ -70,6 +70,11 @@ valor de dominio y se escribe así en los datos: `difundido`.
 **Fallido**: Estado del post que Buffer no pudo enviar. No se reintenta solo.
 Valor de dominio: `fallido`.
 
+**Desconocido**: Estado del post que Buffer da en un estado que no lleva a
+Agendado, Difundido ni Fallido, como un post que volvió a borrador o un estado
+nuevo de Buffer. No se vuelve a consultar ni se registra: el job falla para que
+el equipo lo revise a mano. Valor de dominio: `desconocido`.
+
 **Registro de difusión**: El archivo `stories/<slug>/difusion.json` en
 mistorias-contenido, con lo que salió en cada red. Lo escribe solo el bot de
 redes, por PR. En el código: `broadcastRecord`. _Avoid_: registro de

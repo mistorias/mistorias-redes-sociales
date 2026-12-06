@@ -170,9 +170,26 @@ describe("confirmBroadcast", () => {
     expect(await confirm()).toEqual({
       kind: "unresolved",
       posts: [RECORDED_FACEBOOK],
-      unresolved: [SCHEDULED[1]],
+      unresolved: [
+        { ...SCHEDULED[1], state: "agendado", platformStatus: "scheduled" },
+      ],
     });
     expect(waits).toEqual([120_000, 30_000, 60_000, 120_000, 240_000, 480_000]);
+  });
+
+  it("deja de consultar un post en un estado desconocido y lo da sin resolver", async () => {
+    const { waits, confirm } = await setup([
+      { "post-1": SENT_FACEBOOK, "post-2": { status: "draft" } },
+    ]);
+
+    expect(await confirm()).toEqual({
+      kind: "unresolved",
+      posts: [RECORDED_FACEBOOK],
+      unresolved: [
+        { ...SCHEDULED[1], state: "desconocido", platformStatus: "draft" },
+      ],
+    });
+    expect(waits).toEqual([120_000]);
   });
 
   it("no espera si la hora agendada ya pasó", async () => {

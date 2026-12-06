@@ -12,8 +12,10 @@ export type Draft = {
 };
 
 // Los valores de dominio se escriben en castellano (docs/IDIOMA.md). `agendado`
-// es el post que está en la cola y todavía no tiene confirmación.
-type PostState = "agendado" | "difundido" | "fallido";
+// es el post que está en la cola y todavía no tiene confirmación;
+// `desconocido`, el que la plataforma da en un estado que no lleva a ninguno
+// de los otros, como un post que volvió a borrador.
+type PostState = "agendado" | "difundido" | "fallido" | "desconocido";
 
 export type PostOutcome = {
   readonly state: PostState;
@@ -21,4 +23,6 @@ export type PostOutcome = {
   // Cuándo salió, en ISO 8601; `null` mientras no haya salido.
   readonly publishedAt: string | null;
   readonly error: string | null;
+  // El estado tal como lo da la plataforma, para que el equipo lo revise.
+  readonly platformStatus: string;
 };

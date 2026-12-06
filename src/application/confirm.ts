@@ -9,14 +9,21 @@ import type { PostingPlatform } from "./ports.ts";
 // Cada vez más espaciadas: suman unos 15 minutos después de la hora agendada.
 const POLL_DELAYS_MS = [30, 60, 120, 240, 480].map((s) => s * 1000);
 
-// `unresolved` son los posts que siguen agendados al rendirse: no se
-// registran, y `registrar` los relee después a mano (`workflow_dispatch`).
+// Un post sin estado final: `agendado` si siguió en la cola hasta rendirse,
+// `desconocido` si la plataforma lo dio en un estado que no lleva a ninguno.
+// No se registra: el contrato del registro solo admite `difundido` y
+// `fallido`.
+type UnresolvedPost = ScheduledPost & {
+  readonly state: "agendado" | "desconocido";
+  readonly platformStatus: string;
+};
+
 export type Confirmation =
   | { readonly kind: "confirmed"; readonly posts: readonly RecordedPost[] }
   | {
       readonly kind: "unresolved";
       readonly posts: readonly RecordedPost[];
-      readonly unresolved: readonly ScheduledPost[];
+      readonly unresolved: readonly UnresolvedPost[];
     };
 
 export type ConfirmOptions = {
@@ -37,11 +44,26 @@ export const confirmBroadcast = async ({
   if (untilDue > 0) await wait(untilDue);
 
   const recorded = new Map<string, RecordedPost>();
-  const pending = () => scheduled.filter((p) => !recorded.has(p.reference));
+  // El último estado sin final de cada post que todavía no se registró.
+  const waiting = new Map<
+    string,
+    Pick<UnresolvedPost, "state" | "platformStatus">
+  >();
+  // Un post desconocido no se vuelve a consultar: no va a salir solo.
+  const pending = () =>
+    scheduled.filter(
+      (p) =>
+        !recorded.has(p.reference) &&
+        waiting.get(p.reference)?.state !== "desconocido",
+    );
   const check = async () => {
     for (const post of pending()) {
       const outcome = await platform.readOutcome(post);
-      if (outcome.state === "agendado") continue;
+      if (outcome.state === "agendado" || outcome.state === "desconocido") {
+        const { state, platformStatus } = outcome;
+        waiting.set(post.reference, { state, platformStatus });
+        continue;
+      }
       recorded.set(post.reference, {
         network: post.network,
         bufferId: post.reference,
@@ -66,7 +88,10 @@ export const confirmBroadcast = async ({
     const entry = recorded.get(p.reference);
     return entry ? [entry] : [];
   });
-  const unresolved = pending();
+  const unresolved = scheduled.flatMap((p) => {
+    const last = waiting.get(p.reference);
+    return !recorded.has(p.reference) && last ? [{ ...p, ...last }] : [];
+  });
   return unresolved.length === 0
     ? { kind: "confirmed", posts }
     : { kind: "unresolved", posts, unresolved };
