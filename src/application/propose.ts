@@ -50,6 +50,10 @@ const pullRequestBody = (
       "aquí mismo, en este PR.",
     "- Revisa la imagen y su texto alternativo.",
     "",
+    // Nombra a Buffer a propósito, aunque los mensajes de la difusión toman
+    // el nombre de la plataforma (PostingPlatform.name): `proponer` no usa la
+    // plataforma, y pasarle su nombre obligaría a armar una cadena de
+    // llamadas desde el punto de entrada solo por este texto.
     "Hacer disponible (merge) este PR arranca la difusión: se crean los " +
       "borradores en Buffer y corre la ventana de cancelación. Si nadie " +
       "cancela la ejecución en Actions, los posts se agendan solos (ver " +
