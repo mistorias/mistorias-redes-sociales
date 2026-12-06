@@ -97,6 +97,7 @@ describe("runBroadcast", () => {
 
     expect(await run()).toEqual({
       story: SLUG,
+      platform: "Buffer",
       skipped: [],
       posts: [
         {
@@ -158,6 +159,7 @@ describe("runBroadcast", () => {
 
     expect(result).toEqual({
       story: SLUG,
+      platform: "Buffer",
       skipped: ["instagram", "x"],
       posts: [],
       unresolved: [],
@@ -166,11 +168,15 @@ describe("runBroadcast", () => {
   });
 });
 
+// El nombre sale de la plataforma: la aplicación no sabe que es Buffer.
+const PLATFORM = "Otra Plataforma";
+
 describe("windowNotice", () => {
   it("dice hasta qué hora de Lima se puede cancelar y dónde", () => {
     expect(
       windowNotice({
         story: SLUG,
+        platform: PLATFORM,
         drafts: [
           { network: "instagram", reference: "post-1", text: "Texto" },
           { network: "x", reference: "post-2", text: "Texto" },
@@ -186,7 +192,7 @@ describe("windowNotice", () => {
         "Se puede cancelar hasta las 10:01:00 (hora de Lima), cancelando " +
           "[esta ejecución](https://github.com/mistorias/mistorias-redes-sociales/actions/runs/7).",
         "",
-        "Borradores en Buffer:",
+        "Borradores en Otra Plataforma:",
         "",
         "- instagram: `post-1`",
         "- x: `post-2`",
@@ -198,6 +204,7 @@ describe("windowNotice", () => {
     expect(
       windowNotice({
         story: SLUG,
+        platform: PLATFORM,
         drafts: [],
         closesAt: "2026-12-05T15:01:00.000Z",
       }),
@@ -210,6 +217,7 @@ describe("resultSummary", () => {
     expect(
       resultSummary({
         story: SLUG,
+        platform: PLATFORM,
         skipped: ["instagram"],
         posts: [{ ...INSTAGRAM_DONE, network: "facebook", status: "fallido" }],
         unresolved: [
@@ -227,7 +235,7 @@ describe("resultSummary", () => {
         "",
         "- instagram: ya difundida antes, no se volvió a difundir",
         "- facebook: fallido",
-        "- x: sin confirmar, sigue en Buffer como `needs_approval` (`post-2`)",
+        "- x: sin confirmar, sigue en Otra Plataforma como `needs_approval` (`post-2`)",
       ].join("\n"),
     );
   });
@@ -236,6 +244,7 @@ describe("resultSummary", () => {
     expect(
       resultSummary({
         story: SLUG,
+        platform: PLATFORM,
         skipped: [],
         posts: [],
         unresolved: [
@@ -251,7 +260,7 @@ describe("resultSummary", () => {
       [
         "## Resultado",
         "",
-        "- x: Buffer da un estado desconocido (`draft`), hay que revisarlo a " +
+        "- x: Otra Plataforma da un estado desconocido (`draft`), hay que revisarlo a " +
           "mano (`post-2`)",
       ].join("\n"),
     );

@@ -74,7 +74,15 @@ async function main({
     // corre. GitHub muestra el resumen del job cuando el job termina, con la
     // ventana ya cerrada.
     announce: async ({ drafts, closesAt }) => {
-      log(windowNotice({ story: proposal.story, drafts, closesAt, runUrl }));
+      log(
+        windowNotice({
+          story: proposal.story,
+          platform: platform.name,
+          drafts,
+          closesAt,
+          runUrl,
+        }),
+      );
     },
   });
 }
@@ -102,7 +110,7 @@ main({
     // job falla para que el equipo lo revise.
     if (result.unresolved.length > 0) {
       console.error(
-        `::error title=Unconfirmed broadcast::${result.unresolved.length} post(s) without a final state in Buffer`,
+        `::error title=Unconfirmed broadcast::${result.unresolved.length} post(s) without a final state in ${result.platform}`,
       );
       process.exitCode = 1;
     }

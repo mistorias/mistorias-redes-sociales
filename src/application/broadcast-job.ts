@@ -13,6 +13,8 @@ import { confirmBroadcast, type UnresolvedPost } from "./confirm.ts";
 
 export type BroadcastResult = {
   readonly story: string;
+  // El nombre de la plataforma donde quedaron los posts, para el resumen.
+  readonly platform: string;
   // Las redes que ya tenían una difusión registrada.
   readonly skipped: readonly Network[];
   readonly posts: readonly RecordedPost[];
@@ -37,7 +39,11 @@ export const runBroadcast = async ({
     ...options,
     alreadyBroadcast: skipped,
   });
-  const base = { story: options.proposal.story, skipped };
+  const base = {
+    story: options.proposal.story,
+    platform: options.platform.name,
+    skipped,
+  };
   if (scheduled.length === 0) return { ...base, posts: [], unresolved: [] };
 
   const confirmation = await confirmBroadcast({
@@ -73,11 +79,13 @@ const LIMA_TIME = new Intl.DateTimeFormat("es-PE", {
 
 export const windowNotice = ({
   story,
+  platform,
   drafts,
   closesAt,
   runUrl,
 }: {
   readonly story: string;
+  readonly platform: string;
   readonly drafts: readonly Draft[];
   readonly closesAt: string;
   // Ausente si no corre en Actions.
@@ -90,12 +98,13 @@ export const windowNotice = ({
       "(hora de Lima)" +
       (runUrl ? `, cancelando [esta ejecución](${runUrl}).` : "."),
     "",
-    "Borradores en Buffer:",
+    `Borradores en ${platform}:`,
     "",
     ...drafts.map(({ network, reference }) => `- ${network}: \`${reference}\``),
   ].join("\n");
 
 export const resultSummary = ({
+  platform,
   skipped,
   posts,
   unresolved,
@@ -109,9 +118,9 @@ export const resultSummary = ({
     ...posts.map(({ network, status }) => `- ${network}: ${status}`),
     ...unresolved.map(({ network, bufferId, state, platformStatus }) =>
       state === "agendado"
-        ? `- ${network}: sin confirmar, sigue en Buffer como ` +
+        ? `- ${network}: sin confirmar, sigue en ${platform} como ` +
           `\`${platformStatus}\` (\`${bufferId}\`)`
-        : `- ${network}: Buffer da un estado desconocido ` +
+        : `- ${network}: ${platform} da un estado desconocido ` +
           `(\`${platformStatus}\`), hay que revisarlo a mano (\`${bufferId}\`)`,
     ),
   ].join("\n");
