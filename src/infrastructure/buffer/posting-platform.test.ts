@@ -1,20 +1,20 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import type { Draft } from "../src/domain/broadcast/draft.ts";
-import { createBufferClient } from "../src/infrastructure/buffer/client.ts";
-import { BufferError } from "../src/infrastructure/buffer/errors.ts";
-import { createBufferPostingPlatform } from "../src/infrastructure/buffer/posting-platform.ts";
+import type { Draft } from "../../domain/broadcast/draft.ts";
+import { createBufferClient } from "./client.ts";
+import { BufferError } from "./errors.ts";
+import { createBufferPostingPlatform } from "./posting-platform.ts";
 import {
   startFakeServer,
   type FakeResponse,
   type FakeServer,
   type RecordedRequest,
-} from "./support/fake-server.ts";
+} from "../../../tests/support/fake-server.ts";
 
 const bufferFixture = (name: string): Record<string, unknown> =>
   JSON.parse(
     readFileSync(
-      new URL(`fixtures/buffer/${name}.json`, import.meta.url),
+      new URL(`../../../tests/fixtures/buffer/${name}.json`, import.meta.url),
       "utf8",
     ),
   ) as Record<string, unknown>;

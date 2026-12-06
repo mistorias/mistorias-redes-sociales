@@ -1,21 +1,18 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  GitHubError,
-  createGitHubClient,
-} from "../src/infrastructure/github/client.ts";
+import { GitHubError, createGitHubClient } from "./client.ts";
 import {
   startFakeServer,
   type FakeResponse,
   type FakeServer,
   type RecordedRequest,
-} from "./support/fake-server.ts";
+} from "../../../tests/support/fake-server.ts";
 
 // Una respuesta por archivo, con el nombre de lo que devuelve GitHub.
 const githubFixture = (name: string): unknown =>
   JSON.parse(
     readFileSync(
-      new URL(`fixtures/github/${name}.json`, import.meta.url),
+      new URL(`../../../tests/fixtures/github/${name}.json`, import.meta.url),
       "utf8",
     ),
   ) as unknown;

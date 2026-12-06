@@ -1,29 +1,26 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import { afterEach, describe, expect, it } from "vitest";
-import {
-  BufferError,
-  RateLimitedError,
-} from "../src/infrastructure/buffer/errors.ts";
+import { BufferError, RateLimitedError } from "./errors.ts";
 import {
   createBufferClient,
   createReadOnlyBufferClient,
   createTransport,
-} from "../src/infrastructure/buffer/client.ts";
-import { UnsafeOperationError } from "../src/infrastructure/buffer/errors.ts";
-import { deletePost } from "../src/infrastructure/buffer/operations.ts";
+} from "./client.ts";
+import { UnsafeOperationError } from "./errors.ts";
+import { deletePost } from "./operations.ts";
 import {
   startFakeServer,
   type FakeResponse,
   type FakeServer,
   type RecordedRequest,
-} from "./support/fake-server.ts";
+} from "../../../tests/support/fake-server.ts";
 
 // Una respuesta por archivo, con la forma que devolvió Buffer.
 const bufferFixture = (name: string): unknown =>
   JSON.parse(
     readFileSync(
-      new URL(`fixtures/buffer/${name}.json`, import.meta.url),
+      new URL(`../../../tests/fixtures/buffer/${name}.json`, import.meta.url),
       "utf8",
     ),
   ) as unknown;

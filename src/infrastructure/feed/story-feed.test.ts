@@ -1,11 +1,14 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { readStoryFeed } from "../src/infrastructure/feed/story-feed.ts";
-import { startFakeServer, type FakeServer } from "./support/fake-server.ts";
+import { readStoryFeed } from "./story-feed.ts";
+import {
+  startFakeServer,
+  type FakeServer,
+} from "../../../tests/support/fake-server.ts";
 
 const FEED = JSON.parse(
   readFileSync(
-    new URL("fixtures/feed/historias.json", import.meta.url),
+    new URL("../../../tests/fixtures/feed/historias.json", import.meta.url),
     "utf8",
   ),
 ) as { items: Record<string, unknown>[] };

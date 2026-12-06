@@ -1,15 +1,15 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
-import { readBroadcastRecord } from "../src/infrastructure/content/broadcast-record.ts";
+import { readBroadcastRecord } from "./broadcast-record.ts";
 import {
   startFakeServer,
   type FakeResponse,
   type FakeServer,
-} from "./support/fake-server.ts";
+} from "../../../tests/support/fake-server.ts";
 
 const RECORD = JSON.parse(
   readFileSync(
-    new URL("fixtures/content/difusion.json", import.meta.url),
+    new URL("../../../tests/fixtures/content/difusion.json", import.meta.url),
     "utf8",
   ),
 ) as { story: string; posts: Record<string, unknown>[] };
