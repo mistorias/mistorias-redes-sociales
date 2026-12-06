@@ -215,6 +215,44 @@ Cómo leer el resultado:
 | Rojo, `401 Unauthorized`                      | La llave venció o se revocó. Rótala (abajo).                                                        |
 | Rojo, `Missing environment variable …`        | Falta el secret `BUFFER_API_KEY` en el environment `buffer` o la variable `BUFFER_ORGANIZATION_ID`. |
 
+## Difundir a mano
+
+`difundir` arranca solo cuando se fusiona un PR de propuesta. Se lanza a mano
+para los casos que eso no cubre: una propuesta que se fusionó antes de que
+existiera el workflow, una difusión que falló antes de crear algo en Buffer o
+una cancelada hace más de 30 días, cuando GitHub ya no deja volver a correrla
+(ver [ADR 0003](adr/0003-flujo-de-difusion-automatica.md), paso 7).
+
+No vuelve a publicar en una red que ya figura `difundido` en el registro, ni
+siquiera si su PR de registro sigue abierto. Una red `fallido` sí se vuelve a
+intentar.
+
+Antes de lanzarlo, revisa en Buffer que no haya posts de esa historia agendados,
+por aprobar o enviados que no estén en el registro. Pasa cuando una difusión
+anterior terminó con posts sin estado final: su resumen los lista con su id. El
+código no los puede ver, y lanzarlo los duplicaría.
+
+Desde GitHub:
+
+1. Abre la pestaña **Actions** y elige **Difundir**.
+2. Pulsa **Run workflow** y deja la rama `main`.
+3. Escribe el slug de la historia, el mismo del archivo
+   `difusiones/<slug>.json`.
+4. Marca **Revisé Buffer y no hay posts de esta historia sin registrar** y
+   confirma.
+
+Desde la terminal:
+
+```bash
+gh workflow run difundir.yml --ref main -f slug=<slug> -f buffer_revisado=true
+```
+
+Sigue el mismo camino que una difusión normal: el log de **Difundir** avisa
+hasta qué hora se puede cancelar, y al terminar `registrar` abre el PR de
+registro. Corre una difusión a la vez: si otra está en curso, espera. GitHub
+deja una sola en espera: si llega una tercera, la que esperaba se cancela sin
+haber empezado, sin tocar Buffer, y hay que lanzarla de nuevo.
+
 ## Rotar una credencial
 
 Cada una se rota sola, sin tocar las demás: si se filtra, y de todos modos antes
