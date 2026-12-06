@@ -21,7 +21,7 @@ punto seguro al que se puede volver. Ver
 ## Comandos
 
 Ver [CONTRIBUTING.md](CONTRIBUTING.md). Los de código son `pnpm typecheck`,
-`pnpm lint:code`, `pnpm test` y `pnpm test:coverage`.
+`pnpm lint:code`, `pnpm lint:exports`, `pnpm test` y `pnpm test:coverage`.
 
 ## Hooks
 
@@ -32,10 +32,10 @@ Claude Code**, no con el `git` de tu terminal:
   markdown. Si algo falla, el commit existe pero no debe subirse hasta
   corregirlo.
 - Antes de cada `git push`: se bloquea si el destino es `main` o `master`. Se
-  juzga por adónde va de verdad el push (destino explícito, `cd`, `git -C`),
-  no por la rama de la sesión, y solo se rechaza esa llamada, sin detener la
-  sesión. La lógica está en `.claude/hooks/block-push-to-main.mjs`, con tests
-  en `tests/block-push-to-main.test.ts`. El trabajo va por PR.
+  juzga por adónde va de verdad el push (destino explícito, `cd`, `git -C`), no
+  por la rama de la sesión, y solo se rechaza esa llamada, sin detener la
+  sesión. La lógica está en `.claude/hooks/block-push-to-main.mjs`, con tests en
+  `tests/block-push-to-main.test.ts`. El trabajo va por PR.
 
 Si un hook estorba, `git commit --no-verify` lo salta. Úsalo poco: lo que atrapa
 lo atraparía CI después, con más costo.

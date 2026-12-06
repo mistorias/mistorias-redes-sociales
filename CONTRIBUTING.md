@@ -91,6 +91,7 @@ con vitest contra un servidor HTTP falso, sin llaves ni red
 pnpm typecheck        # tipos en modo estricto
 pnpm format:code      # formatea el TypeScript a 80 columnas
 pnpm lint:code        # verifica el formato
+pnpm lint:exports     # archivos, exports y dependencias sin uso (knip)
 pnpm test             # tests de integración
 pnpm test:coverage    # tests con el umbral de 90%
 ```
