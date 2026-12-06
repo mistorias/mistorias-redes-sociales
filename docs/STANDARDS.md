@@ -82,6 +82,11 @@ Ese código sigue los mismos principios de mistorias-web:
    - La funcionalidad relacionada se agrupa junta
    - Dependencias mínimas entre módulos
    - Contratos claros entre capas
+   - Módulos profundos (_A Philosophy of Software Design_, John Ousterhout): una
+     interfaz chica que esconde mucho comportamiento. Un módulo exporta solo lo
+     que otro módulo usa, y una idea tiene una sola entrada, no dos funciones
+     casi iguales. `pnpm lint:exports` ([knip](https://knip.dev)) falla si hay
+     archivos, exports o dependencias sin uso; corre en CI
 
 5. **Programación Funcional Siempre Que Sea Posible**
    - Preferir inmutabilidad y funciones puras

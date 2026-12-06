@@ -29,7 +29,13 @@ export const createDraftsFile = (path: string): DraftLog => ({
       if (isMissing(error)) return [];
       throw error;
     }
-    const drafts = DraftsSchema.safeParse(JSON.parse(content));
+    let json: unknown;
+    try {
+      json = JSON.parse(content);
+    } catch {
+      throw new Error(`${path} is not JSON`);
+    }
+    const drafts = DraftsSchema.safeParse(json);
     if (!drafts.success) {
       throw new Error(
         `${path} is not a list of drafts: ${z.prettifyError(drafts.error)}`,

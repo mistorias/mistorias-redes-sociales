@@ -6,8 +6,8 @@
         "hooks": [
           {
             "type": "command",
-            "command": "pnpm typecheck && pnpm lint:code && pnpm test:coverage && pnpm lint:markdown",
-            "statusMessage": "Verificando tipos, formato, tests y cobertura...",
+            "command": "pnpm typecheck && pnpm lint:code && pnpm lint:exports && pnpm test:coverage && pnpm lint:markdown",
+            "statusMessage": "Verificando tipos, formato, exports sin uso, tests y cobertura...",
             "timeout": 300,
             "if": "Bash(git commit *)"
           }

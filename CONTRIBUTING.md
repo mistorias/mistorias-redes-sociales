@@ -34,10 +34,15 @@ nvm use
 ### Gestor de Paquetes (pnpm)
 
 La versión de pnpm se define en el campo `packageManager` de `package.json`.
+Instala esa misma versión, o al menos una 12:
 
 ```bash
-npm install -g pnpm
+npm install -g pnpm@12.8.2
 ```
+
+Con un pnpm global 11, cada comando cambia a la 12 por su cuenta y agrega
+`@pnpm/exe` a `pnpm-lock.yaml`. Desde la 12, ese paquete ya no hace falta,
+porque `pnpm` es el binario nativo. Por eso esa entrada no se commitea.
 
 ## Configuración Inicial
 
@@ -91,6 +96,7 @@ con vitest contra un servidor HTTP falso, sin llaves ni red
 pnpm typecheck        # tipos en modo estricto
 pnpm format:code      # formatea el TypeScript a 80 columnas
 pnpm lint:code        # verifica el formato
+pnpm lint:exports     # archivos, exports y dependencias sin uso (knip)
 pnpm test             # tests de integración
 pnpm test:coverage    # tests con el umbral de 90%
 ```

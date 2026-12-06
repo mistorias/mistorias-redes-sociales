@@ -26,6 +26,24 @@ describe("createDraftsFile", () => {
     ]);
   });
 
+  it("propaga un error de lectura que no es la falta del archivo", async () => {
+    // Una carpeta en lugar del archivo: existe, pero no se puede leer.
+    const path = mkdtempSync(join(tmpdir(), "borradores-"));
+
+    await expect(createDraftsFile(path).read()).rejects.toMatchObject({
+      code: "EISDIR",
+    });
+  });
+
+  it("dice qué archivo no es JSON", async () => {
+    const path = freshPath();
+    writeFileSync(path, "{ no es json");
+
+    await expect(createDraftsFile(path).read()).rejects.toThrow(
+      `${path} is not JSON`,
+    );
+  });
+
   it("rechaza un archivo que no tiene la forma de una lista de borradores", async () => {
     const path = freshPath();
     writeFileSync(path, JSON.stringify([{ network: "tiktok" }]));
