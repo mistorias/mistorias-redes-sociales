@@ -1,0 +1,85 @@
+name: Mutation testing nocturno
+
+# Corre el mutation testing completo una vez al día, a la misma hora que
+# mistorias-web, y publica el reporte en GitHub Pages para abrirlo con un clic,
+# sin descargar nada. Ver docs/adr/0006-mutation-testing.md.
+on:
+  schedule:
+    - cron: "0 21 * * *" # 21:00 UTC, 16:00 en Lima
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  mutar-y-publicar:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}
+    steps:
+      - name: Clonar
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      - name: Instalar pnpm
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      # No corta el job para que el reporte se publique igual: si el puntaje
+      # queda bajo el umbral, el último paso falla con el reporte ya publicado.
+      - name: Mutation testing completo
+        id: mutacion
+        run: pnpm mutation-test
+        continue-on-error: true
+
+      # El sitio de Pages de este repo es solo el reporte: cada despliegue lo
+      # reemplaza entero.
+      - name: Armar el sitio con el reporte
+        run: |
+          mkdir -p sitio/reporte-mutacion
+          if [ -f reports/mutation/index.html ]; then
+            cp reports/mutation/index.html sitio/reporte-mutacion/index.html
+          else
+            echo "El mutation testing no generó reporte." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
+
+      - name: Subir el sitio
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
+        with:
+          path: sitio
+
+      - name: Desplegar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5
+
+      - name: Enlazar el reporte en el resumen
+        env:
+          PAGE_URL: ${{ steps.despliegue.outputs.page_url }}
+        run: |
+          echo "## Reporte de mutation testing: ${PAGE_URL}reporte-mutacion/" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Fallar si el puntaje quedó bajo el umbral
+        if: steps.mutacion.outcome == 'failure'
+        run: |
+          echo "## El mutation testing falló: puntaje bajo el umbral o error del runner" >> "$GITHUB_STEP_SUMMARY"
+          exit 1

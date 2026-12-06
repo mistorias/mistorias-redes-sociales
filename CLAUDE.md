@@ -21,7 +21,8 @@ punto seguro al que se puede volver. Ver
 ## Comandos
 
 Ver [CONTRIBUTING.md](CONTRIBUTING.md). Los de código son `pnpm typecheck`,
-`pnpm lint:code`, `pnpm lint:exports`, `pnpm test` y `pnpm test:coverage`.
+`pnpm lint:code`, `pnpm lint:exports`, `pnpm test`, `pnpm test:coverage` y
+`pnpm mutation-test`.
 
 ## Hooks
 
@@ -29,8 +30,9 @@ Ver [CONTRIBUTING.md](CONTRIBUTING.md). Los de código son `pnpm typecheck`,
 Claude Code**, no con el `git` de tu terminal:
 
 - Tras cada `git commit`: tipos, formato, exports sin uso (knip), tests con
-  cobertura y lint de markdown, lo mismo que corre la CI. Si algo falla, el
-  commit existe pero no debe subirse hasta corregirlo.
+  cobertura y lint de markdown, lo mismo que corre la CI salvo el mutation
+  testing, que tarda demasiado para cada commit. Si algo falla, el commit existe
+  pero no debe subirse hasta corregirlo.
 - Antes de cada `git push`: se bloquea si el destino es `main` o `master`. Se
   juzga por adónde va de verdad el push (destino explícito, `cd`, `git -C`), no
   por la rama de la sesión, y solo se rechaza esa llamada, sin detener la
