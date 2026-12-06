@@ -173,7 +173,7 @@ environment `github-pages`, que usa el workflow: no hace falta crearlo a mano.
 | Qué se comprueba                       | Cómo                                                                                                                                        |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
 | La App **propuestas** y su environment | Lanza a mano el workflow `Proponer difusiones` (_Run workflow_). Debe terminar en verde, con «No stories published since…» o un PR abierto. |
-| La llave de Buffer y sus permisos      | Lanza el smoke test a mano (llega con el job `difundir`). Debe listar los canales con el environment `buffer`.                              |
+| La llave de Buffer y sus permisos      | Lanza el [smoke test](#smoke-test-de-buffer). Debe terminar en verde, con las tres redes en «listo».                                        |
 | Crear borradores con imagen            | Primera difusión real, con la ventana abierta para poder cancelar. Si falla por la imagen, revisa `assets:write` (paso 1).                  |
 | La App **registro**                    | Llega con el job `registrar`: el primer PR de registro la prueba.                                                                           |
 | GitHub Pages                           | Lanza a mano `Mutation testing nocturno`. El resumen del job enlaza el reporte, y el enlace lo abre sin descargar nada.                     |
@@ -181,13 +181,48 @@ environment `github-pages`, que usa el workflow: no hace falta crearlo a mano.
 Una difusión real es la única prueba completa. Hazla con una historia reciente y
 atento a la ventana de cancelación.
 
+## Smoke test de Buffer
+
+Comprueba que la llave de Buffer responde y que cada red (X, Facebook e
+Instagram) tiene su canal listo para publicar. No escribe nada en Buffer: usa la
+llave del environment `buffer`, pero su cliente solo lee
+([ADR 0004](adr/0004-credenciales-y-minimo-privilegio.md)). Córrelo al terminar
+esta configuración, después de rotar la llave y antes de la primera difusión
+real.
+
+Desde GitHub:
+
+1. Abre la pestaña **Actions** del repo y elige **Smoke test de Buffer** en la
+   lista de workflows.
+2. Pulsa **Run workflow**, deja la rama `main` y confirma. El environment
+   `buffer` rechaza cualquier otra rama.
+3. Abre la ejecución. Su resumen dice el estado de cada red.
+
+Desde la terminal, con permiso de escritura en el repo:
+
+```bash
+gh workflow run smoke-test.yml --ref main
+gh run watch "$(gh run list --workflow smoke-test.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+```
+
+Cómo leer el resultado:
+
+| Resultado                                     | Qué significa                                                                                       |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Verde, las tres redes en «listo»              | La llave y los canales están bien.                                                                  |
+| Rojo, alguna red «desconectado» o «sin canal» | Reconecta o conecta esa red en Buffer y vuelve a correrlo. Una difusión a esa red fallaría.         |
+| Rojo, alguna red «bloqueado»                  | Buffer bloqueó el canal, por el plan o por permisos. Revísalo en Buffer.                            |
+| Rojo, `401 Unauthorized`                      | La llave venció o se revocó. Rótala (abajo).                                                        |
+| Rojo, `Missing environment variable …`        | Falta el secret `BUFFER_API_KEY` en el environment `buffer` o la variable `BUFFER_ORGANIZATION_ID`. |
+
 ## Rotar una credencial
 
 Cada una se rota sola, sin tocar las demás: si se filtra, y de todos modos antes
 de que venza.
 
 - **Llave de Buffer** (cada 90 días, o si se filtra): repite el paso 1,
-  reemplaza el secret `BUFFER_API_KEY` y corre el smoke test.
+  reemplaza el secret `BUFFER_API_KEY` y corre el
+  [smoke test](#smoke-test-de-buffer).
 - **Clave de una App**: genera una nueva en la página de la App, reemplaza su
   secret, y borra la clave anterior ahí mismo.
 

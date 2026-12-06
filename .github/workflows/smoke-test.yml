@@ -1,0 +1,41 @@
+name: Smoke test de Buffer
+
+# Comprueba a mano que la llave de Buffer responde y que cada red tiene su
+# canal listo. Usa la llave del environment `buffer`, la misma de `difundir`,
+# pero su código solo lee (ADR 0004). Cómo lanzarlo:
+# docs/configuracion-inicial.md.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  smoke-test:
+    runs-on: ubuntu-latest
+    # El environment solo admite despliegues desde main.
+    environment: buffer
+    timeout-minutes: 10
+    steps:
+      - name: Clonar
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Instalar Node
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+
+      # pnpm sale de corepack, como en CI: sin acción de terceros.
+      - name: Instalar pnpm
+        run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Smoke test
+        run: pnpm smoke-test
+        env:
+          BUFFER_API_KEY: ${{ secrets.BUFFER_API_KEY }}
+          BUFFER_ORGANIZATION_ID: ${{ vars.BUFFER_ORGANIZATION_ID }}

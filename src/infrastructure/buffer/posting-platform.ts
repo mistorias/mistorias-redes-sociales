@@ -5,21 +5,10 @@
 
 import type { PostingPlatform } from "../../application/ports.ts";
 import type { PostOutcome } from "../../domain/broadcast/draft.ts";
-import type { Network } from "../../domain/proposal/proposal.ts";
 import type { BufferPost } from "./post.ts";
 import type { BufferClient } from "./client-contract.ts";
-import type { Service } from "./draft.ts";
+import { networkChannels, SERVICE_OF } from "./channels.ts";
 import { BufferError } from "./errors.ts";
-
-const SERVICE_OF: ReadonlyMap<Network, Service> = new Map([
-  ["x", "twitter"],
-  ["facebook", "facebook"],
-  ["instagram", "instagram"],
-]);
-
-const NETWORK_OF: ReadonlyMap<string, Network> = new Map(
-  [...SERVICE_OF].map(([network, service]) => [service, network]),
-);
 
 // Buffer pide una fecha aun para un borrador. Esta queda lejos: si el borrador
 // se olvidara, no llegaría a salir (un borrador no se publica).
@@ -59,13 +48,11 @@ export const createBufferPostingPlatform = async ({
   readonly organizationId: string;
   readonly now: () => Date;
 }): Promise<PostingPlatform> => {
-  const channels = await client.listChannels(organizationId);
-  const usable = channels.flatMap((channel) => {
-    const network = NETWORK_OF.get(channel.service);
-    return network && !channel.isDisconnected && !channel.isLocked
-      ? [{ network, id: channel.id }]
-      : [];
-  });
+  const usable = networkChannels(
+    await client.listChannels(organizationId),
+  ).flatMap(({ network, channelId }) =>
+    channelId === undefined ? [] : [{ network, id: channelId }],
+  );
   const channelOf = new Map(usable.map(({ network, id }) => [network, id]));
 
   const placeholderDueAt = () =>

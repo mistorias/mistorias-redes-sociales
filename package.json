@@ -16,7 +16,8 @@
     "mutation-test": "stryker run",
     "propose": "node src/cli/propose.ts",
     "broadcast": "node src/cli/broadcast.ts",
-    "discard": "node src/cli/discard.ts"
+    "discard": "node src/cli/discard.ts",
+    "smoke-test": "node src/cli/smoke-test.ts"
   },
   "devDependencies": {
     "@github/markdownlint-github": "^0.8.5",
