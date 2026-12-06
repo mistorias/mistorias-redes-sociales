@@ -28,8 +28,10 @@ export type RegisterResult = {
 
 const recordPath = (slug: string) => `stories/${slug}/difusion.json`;
 
+// `chore` y no `feat`: el registro no cambia nada que el lector vea (la web
+// lo valida, pero no lo muestra). Lo nuevo es la historia, no su difusión.
 const title = (slug: string) =>
-  `feat(historias): se registra la difusión de ${slug}`;
+  `chore(historias): se registra la difusión de ${slug}`;
 
 const pullRequestBody = (
   slug: string,

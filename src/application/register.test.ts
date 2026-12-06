@@ -141,7 +141,7 @@ describe("registerBroadcast", () => {
     ]);
     expect(written(github)).toEqual({
       branch: BRANCH,
-      message: `feat(historias): se registra la difusión de ${SLUG}`,
+      message: `chore(historias): se registra la difusión de ${SLUG}`,
       content: { story: SLUG, posts: [INSTAGRAM, X] },
     });
   });
@@ -208,7 +208,7 @@ describe("registerBroadcast", () => {
     const { github } = await register([INSTAGRAM, X]);
 
     expect(github.requests.at(-1)?.body).toEqual({
-      title: `feat(historias): se registra la difusión de ${SLUG}`,
+      title: `chore(historias): se registra la difusión de ${SLUG}`,
       head: BRANCH,
       base: "main",
       body: [
