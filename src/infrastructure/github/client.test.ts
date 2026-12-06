@@ -104,20 +104,23 @@ describe("createGitHubClient", () => {
     });
   });
 
-  describe("hasOpenPullRequest", () => {
-    it("busca los PRs abiertos de la rama del dueño", async () => {
+  describe("openPullRequest", () => {
+    it("devuelve el PR abierto de la rama del dueño", async () => {
       const github = await clientFor(only(200, githubFixture("pulls-open")));
 
-      expect(await github.hasOpenPullRequest("difusion/a")).toBe(true);
+      expect(await github.openPullRequest("difusion/a")).toEqual({
+        number: 21,
+        url: "https://github.com/mistorias/mistorias-redes-sociales/pull/21",
+      });
       expect(lastRequest().route).toBe(
         "GET /repos/mistorias/mistorias-redes-sociales/pulls?state=open&head=mistorias:difusion/a",
       );
     });
 
-    it("es false si no hay ninguno", async () => {
+    it("es null si no hay ninguno", async () => {
       const github = await clientFor(only(200, []));
 
-      expect(await github.hasOpenPullRequest("difusion/a")).toBe(false);
+      expect(await github.openPullRequest("difusion/a")).toBeNull();
     });
   });
 

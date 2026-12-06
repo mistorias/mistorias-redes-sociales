@@ -15,8 +15,8 @@ export type GitHubConfig = {
 export class GitHubError extends Error {}
 
 const RefSchema = z.object({ object: z.object({ sha: z.string().min(1) }) });
-const PullsSchema = z.array(z.object({ number: z.number() }));
 const PullSchema = z.object({ number: z.number(), html_url: z.url() });
+const PullsSchema = z.array(PullSchema);
 
 export const createGitHubClient = (config: GitHubConfig): GitHubClient => {
   const [owner, repo] = config.repository.split("/");
@@ -83,13 +83,13 @@ export const createGitHubClient = (config: GitHubConfig): GitHubClient => {
       return true;
     },
 
-    hasOpenPullRequest: async (branch) => {
-      const pulls = await json(
+    openPullRequest: async (branch) => {
+      const [pull] = await json(
         "GET",
         `/pulls?state=open&head=${encode(`${owner}:${branch}`)}`,
         PullsSchema,
       );
-      return pulls.length > 0;
+      return pull ? { number: pull.number, url: pull.html_url } : null;
     },
 
     branchSha: async (branch) =>

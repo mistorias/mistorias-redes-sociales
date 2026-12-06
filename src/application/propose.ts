@@ -85,7 +85,7 @@ const proposeStory = async (
   if (await github.fileExists(path, BASE_BRANCH)) {
     return { kind: "skipped", slug, reason: "already proposed" };
   }
-  if (await github.hasOpenPullRequest(branch)) {
+  if ((await github.openPullRequest(branch)) !== null) {
     return { kind: "skipped", slug, reason: "open pull request" };
   }
 

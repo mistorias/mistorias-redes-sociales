@@ -14,7 +14,8 @@ export type PullRequest = { readonly number: number; readonly url: string };
 export type GitHubClient = {
   readonly owner: string;
   fileExists: (path: string, ref: string) => Promise<boolean>;
-  hasOpenPullRequest: (branch: string) => Promise<boolean>;
+  // El PR abierto desde la rama, o `null` si no hay ninguno.
+  openPullRequest: (branch: string) => Promise<PullRequest | null>;
   branchSha: (branch: string) => Promise<string>;
   createOrResetBranch: (branch: string, sha: string) => Promise<void>;
   createFile: (file: {
