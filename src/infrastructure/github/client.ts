@@ -1,6 +1,7 @@
-// Cliente mínimo de la API REST de GitHub: solo lo que necesita `proponer`
-// para abrir un PR de propuesta en este repo. El token es el de la App
-// **propuestas** (ADR 0004); nunca aparece en un error.
+// Cliente mínimo de la API REST de GitHub: solo lo que necesitan `proponer`,
+// que abre el PR de propuesta en este repo, y `registrar`, que abre el de
+// registro en mistorias-contenido. El token es el de la App de cada job (ADR
+// 0004); nunca aparece en un error.
 
 import { z } from "zod";
 import type { GitHubClient, PullRequest } from "../../application/ports.ts";
@@ -14,6 +15,12 @@ export type GitHubConfig = {
 
 export class GitHubError extends Error {}
 
+// GitHub manda el contenido en base64, cortado en líneas.
+const FileSchema = z.object({
+  encoding: z.literal("base64"),
+  content: z.string(),
+  sha: z.string().min(1),
+});
 const RefSchema = z.object({ object: z.object({ sha: z.string().min(1) }) });
 const PullSchema = z.object({ number: z.number(), html_url: z.url() });
 const PullsSchema = z.array(PullSchema);
@@ -83,6 +90,23 @@ export const createGitHubClient = (config: GitHubConfig): GitHubClient => {
       return true;
     },
 
+    readFile: async (path, ref) => {
+      const route = `/contents/${path}?ref=${encode(ref)}`;
+      const response = await request("GET", route);
+      if (response.status === 404) return null;
+      if (!response.ok) throw fail("GET", route, response);
+      const parsed = FileSchema.safeParse(await response.json());
+      if (!parsed.success) {
+        throw new GitHubError(
+          `GitHub answered GET ${route} with an unexpected shape: ${z.prettifyError(parsed.error)}`,
+        );
+      }
+      return {
+        content: Buffer.from(parsed.data.content, "base64").toString("utf8"),
+        sha: parsed.data.sha,
+      };
+    },
+
     openPullRequest: async (branch) => {
       const [pull] = await json(
         "GET",
@@ -113,11 +137,13 @@ export const createGitHubClient = (config: GitHubConfig): GitHubClient => {
       if (!response.ok) throw fail("POST", route, response);
     },
 
-    writeFile: async ({ path, branch, content, message }) =>
+    // Sin `sha` crea el archivo; con el `sha` del actual, lo reemplaza.
+    writeFile: async ({ path, branch, content, message, sha }) =>
       expectOk("PUT", `/contents/${path}`, {
         message,
         branch,
         content: Buffer.from(content, "utf8").toString("base64"),
+        ...(sha === undefined ? {} : { sha }),
       }),
 
     createPullRequest: async (pull) => {

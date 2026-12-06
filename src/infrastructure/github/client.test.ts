@@ -104,6 +104,41 @@ describe("createGitHubClient", () => {
     });
   });
 
+  describe("readFile", () => {
+    it("devuelve el contenido del archivo y su sha", async () => {
+      const github = await clientFor(only(200, githubFixture("content-file")));
+
+      expect(
+        await github.readFile("stories/a/difusion.json", "registro/a"),
+      ).toEqual({
+        content:
+          '{\n  "story": "2026-12-03-jhair-tiene-clases",\n  "posts": []\n}\n',
+        sha: "b1f2a3c4d5e6f708192a3b4c5d6e7f8091a2b3c4",
+      });
+      expect(lastRequest().route).toBe(
+        "GET /repos/mistorias/mistorias-redes-sociales/contents/stories/a/difusion.json?ref=registro/a",
+      );
+    });
+
+    it("es null si GitHub responde 404", async () => {
+      const github = await clientFor(only(404, githubFixture("not-found")));
+
+      expect(await github.readFile("stories/a/difusion.json", "main")).toBe(
+        null,
+      );
+    });
+
+    it("falla con cualquier otro código", async () => {
+      const github = await clientFor(only(500, {}));
+
+      await expect(
+        github.readFile("stories/a/difusion.json", "main"),
+      ).rejects.toThrow(
+        "GitHub answered HTTP 500 to GET /contents/stories/a/difusion.json?ref=main",
+      );
+    });
+  });
+
   describe("openPullRequest", () => {
     it("devuelve el PR abierto de la rama del dueño", async () => {
       const github = await clientFor(only(200, githubFixture("pulls-open")));
@@ -176,6 +211,25 @@ describe("createGitHubClient", () => {
       await expect(
         github.createOrResetBranch("difusion/a", "abc"),
       ).rejects.toThrow("GitHub answered HTTP 403 to POST /git/refs");
+    });
+  });
+
+  it("writeFile reemplaza el archivo si recibe el sha del actual", async () => {
+    const github = await clientFor(only(200, githubFixture("content-created")));
+
+    await github.writeFile({
+      path: "stories/a/difusion.json",
+      branch: "registro/a",
+      content: "{}\n",
+      message: "mensaje",
+      sha: "b1f2a3c4",
+    });
+
+    expect(lastRequest().body).toEqual({
+      message: "mensaje",
+      branch: "registro/a",
+      content: "e30K",
+      sha: "b1f2a3c4",
     });
   });
 

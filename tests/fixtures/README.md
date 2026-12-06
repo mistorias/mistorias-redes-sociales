@@ -12,7 +12,8 @@ actualizan a mano cuando cambia el contrato, en un PR.
   nombre del archivo de la imagen es ilustrativo.
 - `github/`: respuestas de la API REST de GitHub, una por archivo, reducidas a
   los campos que el código lee y con la forma de la documentación de GitHub. No
-  son respuestas grabadas.
+  son respuestas grabadas. `content-file.json` trae el archivo en base64 cortado
+  en líneas, como lo manda GitHub.
 - `buffer/`: respuestas de la API GraphQL de Buffer, una por archivo. Salen de
   las respuestas reales del spike #11, con la forma completa que Buffer
   devolvió, pero con los datos de la cuenta cambiados: ids por otros inventados,

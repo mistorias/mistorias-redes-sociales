@@ -14,6 +14,11 @@ export type PullRequest = { readonly number: number; readonly url: string };
 export type GitHubClient = {
   readonly owner: string;
   fileExists: (path: string, ref: string) => Promise<boolean>;
+  // El contenido del archivo en `ref` y su sha, o `null` si no existe.
+  readFile: (
+    path: string,
+    ref: string,
+  ) => Promise<{ content: string; sha: string } | null>;
   // El PR abierto desde la rama, o `null` si no hay ninguno.
   openPullRequest: (branch: string) => Promise<PullRequest | null>;
   branchSha: (branch: string) => Promise<string>;
@@ -23,6 +28,8 @@ export type GitHubClient = {
     branch: string;
     content: string;
     message: string;
+    // El sha del archivo que se reemplaza; sin él, se crea.
+    sha?: string;
   }) => Promise<void>;
   createPullRequest: (pull: {
     title: string;
