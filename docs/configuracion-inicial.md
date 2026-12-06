@@ -161,7 +161,14 @@ cada corrida.
 En los dos repos (`Settings → Branches`): exigir PR para entrar a `main` y que
 pase la CI. El flujo solo abre PRs; nadie, ni los bots, escribe directo.
 
-## 5. Comprobar que quedó bien
+## 5. GitHub Pages para el reporte de mutation testing
+
+En este repo (`Settings → Pages`): en **Source** elige _GitHub Actions_. El
+workflow `Mutation testing nocturno` publica ahí el reporte cada noche
+([ADR 0006](adr/0006-mutation-testing.md)). Al activarlo, GitHub crea el
+environment `github-pages`, que usa el workflow: no hace falta crearlo a mano.
+
+## 6. Comprobar que quedó bien
 
 | Qué se comprueba                       | Cómo                                                                                                                                        |
 | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -169,6 +176,7 @@ pase la CI. El flujo solo abre PRs; nadie, ni los bots, escribe directo.
 | La llave de Buffer y sus permisos      | Lanza el smoke test a mano (llega con el job `difundir`). Debe listar los canales con el environment `buffer`.                              |
 | Crear borradores con imagen            | Primera difusión real, con la ventana abierta para poder cancelar. Si falla por la imagen, revisa `assets:write` (paso 1).                  |
 | La App **registro**                    | Llega con el job `registrar`: el primer PR de registro la prueba.                                                                           |
+| GitHub Pages                           | Lanza a mano `Mutation testing nocturno`. El resumen del job enlaza el reporte, y el enlace lo abre sin descargar nada.                     |
 
 Una difusión real es la única prueba completa. Hazla con una historia reciente y
 atento a la ventana de cancelación.
