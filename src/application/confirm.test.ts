@@ -1,10 +1,16 @@
 import { afterEach, describe, expect, it } from "vitest";
-import type { ScheduledPost } from "../src/application/broadcast.ts";
-import { confirmBroadcast } from "../src/application/confirm.ts";
-import { createBufferClient } from "../src/infrastructure/buffer/client.ts";
-import { createBufferPostingPlatform } from "../src/infrastructure/buffer/posting-platform.ts";
-import { startFakeBuffer, type FakePost } from "./support/fake-buffer.ts";
-import { startFakeServer, type FakeServer } from "./support/fake-server.ts";
+import type { ScheduledPost } from "./broadcast.ts";
+import { confirmBroadcast } from "./confirm.ts";
+import { createBufferClient } from "../infrastructure/buffer/client.ts";
+import { createBufferPostingPlatform } from "../infrastructure/buffer/posting-platform.ts";
+import {
+  startFakeBuffer,
+  type FakePost,
+} from "../../tests/support/fake-buffer.ts";
+import {
+  startFakeServer,
+  type FakeServer,
+} from "../../tests/support/fake-server.ts";
 
 const PAGE = "https://mistorias.pe/historias/2026-12-03-jhair/";
 const SCHEDULED_AT = "2026-12-05T15:03:00.000Z";

@@ -2,14 +2,20 @@ import { mkdtempSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { scheduleBroadcast } from "../src/application/broadcast.ts";
-import type { DraftLog } from "../src/application/ports.ts";
-import type { Proposal } from "../src/domain/proposal/proposal.ts";
-import { createBufferClient } from "../src/infrastructure/buffer/client.ts";
-import { createBufferPostingPlatform } from "../src/infrastructure/buffer/posting-platform.ts";
-import { createDraftsFile } from "../src/infrastructure/drafts/drafts-file.ts";
-import { startFakeBuffer, type FakeBuffer } from "./support/fake-buffer.ts";
-import { startFakeServer, type FakeServer } from "./support/fake-server.ts";
+import { scheduleBroadcast } from "./broadcast.ts";
+import type { DraftLog } from "./ports.ts";
+import type { Proposal } from "../domain/proposal/proposal.ts";
+import { createBufferClient } from "../infrastructure/buffer/client.ts";
+import { createBufferPostingPlatform } from "../infrastructure/buffer/posting-platform.ts";
+import { createDraftsFile } from "../infrastructure/drafts/drafts-file.ts";
+import {
+  startFakeBuffer,
+  type FakeBuffer,
+} from "../../tests/support/fake-buffer.ts";
+import {
+  startFakeServer,
+  type FakeServer,
+} from "../../tests/support/fake-server.ts";
 
 const SLUG = "2026-12-03-jhair-tiene-clases";
 const PAGE = `https://mistorias.pe/historias/${SLUG}/`;
