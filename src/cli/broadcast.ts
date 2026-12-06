@@ -24,7 +24,7 @@ type BroadcastCliOptions = {
   readonly env: Env;
   readonly now: () => Date;
   readonly wait: (ms: number) => Promise<void>;
-  readonly summarize: (markdown: string) => Promise<void>;
+  readonly log: (message: string) => void;
 };
 
 // Arma las piezas con lo que recibe y devuelve el resultado sin tocarlo: lo
@@ -34,7 +34,7 @@ async function main({
   env,
   now,
   wait,
-  summarize,
+  log,
 }: BroadcastCliOptions) {
   if (!proposalPath) throw new Error("Usage: pnpm broadcast <proposal file>");
 
@@ -70,33 +70,33 @@ async function main({
     cancelWindowSeconds,
     now,
     wait,
-    announce: ({ drafts, closesAt }) =>
-      summarize(
-        windowSummary({ story: proposal.story, drafts, closesAt, runUrl }),
-      ),
+    // La ventana va al log en vivo: es lo único que se ve mientras el job
+    // corre. GitHub muestra el resumen del job cuando el job termina, con la
+    // ventana ya cerrada.
+    announce: async ({ drafts, closesAt }) => {
+      log(windowSummary({ story: proposal.story, drafts, closesAt, runUrl }));
+    },
   });
 }
 
-// El resumen de la ejecución en Actions, si corre ahí.
-const summarize = async (markdown: string) => {
-  console.log(markdown);
-  const summary = process.env.GITHUB_STEP_SUMMARY;
-  if (summary) await appendFile(summary, `${markdown}\n\n`);
-};
-
+const env = process.env;
 main({
   proposalPath: process.argv[2],
-  env: process.env,
+  env,
   now: () => new Date(),
   wait: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
-  summarize,
+  log: console.log,
 })
   .then(async (result) => {
     await writeFile(
-      process.env.BROADCAST_RESULT_PATH || "broadcast-result.json",
+      env.BROADCAST_RESULT_PATH || "broadcast-result.json",
       `${JSON.stringify(result, null, 2)}\n`,
     );
-    await summarize(resultSummary(result));
+    // El resumen de la ejecución en Actions, si corre ahí.
+    const summary = resultSummary(result);
+    console.log(summary);
+    const summaryPath = env.GITHUB_STEP_SUMMARY;
+    if (summaryPath) await appendFile(summaryPath, `${summary}\n`);
 
     // Lo que quedó sin resolver no se registra: queda en Buffer y se cierra
     // con el `workflow_dispatch` de `registrar`.
