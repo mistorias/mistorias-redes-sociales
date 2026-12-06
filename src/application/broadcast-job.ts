@@ -64,7 +64,7 @@ const LIMA_TIME = new Intl.DateTimeFormat("es-PE", {
   hourCycle: "h23",
 });
 
-export const windowSummary = ({
+export const windowNotice = ({
   story,
   drafts,
   closesAt,

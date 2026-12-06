@@ -140,9 +140,11 @@ flowchart TD
    puede pedir a Claude bajo demanda desde el PR; no es el camino por defecto.
 3. **Borradores y ventana.** El merge de esa propuesta dispara el job
    `difundir`. Primero valida la configuración; luego crea un _Borrador_ por red
-   en Buffer y deja en el resumen del job el enlace a cada uno, el enlace a la
-   ejecución y la hora en que cierra la _Ventana de cancelación_. Todavía no se
-   agenda nada.
+   en Buffer y deja en el log de la ejecución el enlace a cada uno, el enlace a
+   la ejecución y la hora en que cierra la _Ventana de cancelación_. Va en el
+   log y no en el resumen del job porque GitHub muestra el resumen cuando el job
+   termina, con la ventana ya cerrada. El resumen lleva el resultado de cada
+   red. Todavía no se agenda nada.
 4. **Autoaprobación o cancelación.** La ventana dura lo que diga la variable de
    repositorio `BROADCAST_CANCEL_WINDOW_SECONDS`, y 60 segundos si no existe o
    está vacía. Si no es un entero entre 10 y 3600, el job falla **antes** de

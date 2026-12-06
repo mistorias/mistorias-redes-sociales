@@ -1,7 +1,11 @@
-// Lectura del entorno compartida por los puntos de entrada.
+// Lectura del entorno compartida por los puntos de entrada. Cada uno recibe
+// el entorno como parámetro de su `main`, en vez de leer `process.env` por
+// dentro.
 
-export const required = (name: string): string => {
-  const value = process.env[name];
+export type Env = Readonly<Record<string, string | undefined>>;
+
+export const required = (env: Env, name: string): string => {
+  const value = env[name];
   if (!value) throw new Error(`Missing environment variable ${name}`);
   return value;
 };
