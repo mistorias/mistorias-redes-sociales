@@ -126,7 +126,8 @@ Ese código sigue los mismos principios de mistorias-web:
   ([ADR 0005](adr/0005-tests-de-integracion-con-servidor-falso.md)). El umbral
   de cobertura es 90%, como en mistorias-web
   ([Control de cobertura](https://github.com/mistorias/mistorias-web/blob/main/docs/STANDARDS.md#control-de-cobertura)),
-  y los tests de mutación llegarán después.
+  y el de mutation testing es 75%, también como en mistorias-web
+  ([ADR 0006](adr/0006-mutation-testing.md)).
 - Ninguna credencial se commitea: la llave de Buffer y la del bot viven en
   secrets de GitHub, y en local en un `.env` ignorado por git
   ([ADR 0004](adr/0004-credenciales-y-minimo-privilegio.md)).

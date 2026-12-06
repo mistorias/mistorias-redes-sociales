@@ -1,6 +1,7 @@
 name: CI
 
-# Tipos, formato, tests con cobertura y lint de markdown en cada PR y en main.
+# Tipos, formato, tests con cobertura, mutation testing de lo que cambió y lint
+# de markdown en cada PR y en main.
 # No usa ninguna credencial: los tests corren contra un servidor falso
 # (ADR 0005).
 
@@ -20,6 +21,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # Historial completo: el mutation testing compara contra la base del
+          # PR o contra el commit anterior de main.
+          fetch-depth: 0
 
       - name: Instalar Node
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -39,3 +43,36 @@ jobs:
       - run: pnpm lint:exports
       - run: pnpm lint:markdown
       - run: pnpm test:coverage
+
+      # Mutation testing solo de los .ts de src/ que cambiaron, para que el
+      # pipeline no tarde lo que tarda la corrida completa (esa es nocturna).
+      # Falla si el puntaje queda bajo el umbral de stryker.config.mjs. Sin
+      # tests ni src/cli/, que tampoco se mutan. Ver
+      # docs/adr/0006-mutation-testing.md.
+      - name: Detectar los .ts modificados
+        id: cambios
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          ARCHIVOS=$(git diff --name-only --diff-filter=d "$BASE" "$HEAD" -- \
+            ':(glob)src/**/*.ts' \
+            ':(exclude,glob)src/**/*.test.ts' \
+            ':(exclude,glob)src/cli/**' | paste -sd, -)
+          echo "archivos=$ARCHIVOS" >> "$GITHUB_OUTPUT"
+
+      - name: Mutation testing de los archivos modificados
+        if: steps.cambios.outputs.archivos != ''
+        env:
+          ARCHIVOS: ${{ steps.cambios.outputs.archivos }}
+        run: pnpm mutation-test --mutate "$ARCHIVOS"
+
+      # Se sube aunque el paso anterior falle: es cuando hace falta ver qué
+      # mutantes sobrevivieron.
+      - name: Subir el reporte de mutation testing
+        if: always() && steps.cambios.outputs.archivos != ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reporte-mutacion
+          path: reports/mutation/index.html
+          if-no-files-found: ignore

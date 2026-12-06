@@ -2,7 +2,8 @@
 
 ## Estado
 
-Aceptada. Los tests de mutación quedan pendientes (ver Pendiente).
+Aceptada. Los tests de mutación, que quedaban pendientes, los resuelve el
+[ADR 0006](0006-mutation-testing.md).
 
 ## Contexto
 
@@ -61,6 +62,5 @@ necesitaría la llave en CI, en contra del
 
 ## Pendiente
 
-- Tests de mutación, como mistorias-web
-  ([su ADR 0019](https://github.com/mistorias/mistorias-web/blob/main/docs/adr/0019-mutation-testing-y-su-reporte-en-github-pages.md)),
-  cuando exista código que mutar.
+- ~~Tests de mutación, como mistorias-web~~: resuelto en el
+  [ADR 0006](0006-mutation-testing.md).

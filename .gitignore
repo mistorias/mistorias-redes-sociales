@@ -138,3 +138,8 @@ vite.config.ts.timestamp-*
 # Lo que escribe `pnpm broadcast` en la carpeta de trabajo.
 drafts.json
 broadcast-result.json
+
+# Lo que escribe `pnpm mutation-test`: el reporte y la copia del repo donde
+# Stryker corre los mutantes.
+reports/
+.stryker-tmp/
