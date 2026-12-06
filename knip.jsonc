@@ -1,5 +1,7 @@
 {
-  "$schema": "https://unpkg.com/knip@6/schema-jsonc.json",
+  // El esquema que trae la versión instalada de knip, fijada por el lockfile:
+  // el editor no lo pide a un CDN y se actualiza junto con knip.
+  "$schema": "./node_modules/knip/schema-jsonc.json",
   // knip ya toma como entradas los scripts de package.json (los CLI de
   // src/cli/) y los tests de vitest. Los hooks de Claude Code no los llama
   // nadie del repo: los corre `.claude/settings.json`.
