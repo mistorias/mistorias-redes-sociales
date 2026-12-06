@@ -1,12 +1,15 @@
 // El registro de difusión de una historia, en mistorias-contenido
 // (`stories/<slug>/difusion.json`). El repositorio es público: se lee sin
-// credencial, desde el contenido crudo de su rama principal.
+// credencial, desde el contenido crudo de main y de la rama del PR de registro
+// abierto.
 
 import { z } from "zod";
+import { recordBranch } from "../../application/register.ts";
 import type { RecordedPost } from "../../domain/broadcast/record.ts";
 
+// Sin rama: cada lectura dice de cuál lee.
 export const DEFAULT_CONTENT_URL =
-  "https://raw.githubusercontent.com/mistorias/mistorias-contenido/main";
+  "https://raw.githubusercontent.com/mistorias/mistorias-contenido";
 
 // El contrato de docs/registro-de-difusion.md de mistorias-contenido, con las
 // reglas con que lo valida mistorias-web (src/lib/content/story-broadcast.ts),
@@ -29,13 +32,14 @@ const RecordSchema = z.object({
   ),
 });
 
-export const readBroadcastRecord = async (
+const readAt = async (
   contentUrl: string,
+  branch: string,
   slug: string,
 ): Promise<readonly RecordedPost[]> => {
-  const url = `${contentUrl.replace(/\/$/, "")}/stories/${slug}/difusion.json`;
+  const url = `${contentUrl.replace(/\/$/, "")}/refs/heads/${branch}/stories/${slug}/difusion.json`;
   const response = await fetch(url);
-  // Sin archivo, la historia todavía no se difundió en ninguna red.
+  // Sin archivo, o sin la rama, no hay nada registrado ahí.
   if (response.status === 404) return [];
   if (!response.ok) {
     throw new Error(
@@ -43,6 +47,21 @@ export const readBroadcastRecord = async (
     );
   }
   return parseBroadcastRecord(await response.text(), url, slug);
+};
+
+// Lo registrado en main más lo que espera en un PR de registro sin fusionar:
+// lo que ya salió cuenta aunque su registro no esté fusionado, para que otra
+// corrida no lo vuelva a publicar (ADR 0003, paso 7).
+export const readBroadcastRecord = async (
+  contentUrl: string,
+  slug: string,
+): Promise<readonly RecordedPost[]> => {
+  const [merged, pending] = await Promise.all([
+    readAt(contentUrl, "main", slug),
+    readAt(contentUrl, recordBranch(slug), slug),
+  ]);
+  const known = new Set(merged.map(({ bufferId }) => bufferId));
+  return [...merged, ...pending.filter(({ bufferId }) => !known.has(bufferId))];
 };
 
 // Valida el registro contra el contrato. `source` dice de dónde salió, para

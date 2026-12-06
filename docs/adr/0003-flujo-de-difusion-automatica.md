@@ -181,7 +181,9 @@ flowchart TD
    `difusiones/<slug>.json` o un PR abierto para ese slug; por eso una difusión
    cancelada no se vuelve a proponer sola. Para difundirla después se vuelve a
    correr esa ejecución (_Re-run all jobs_). El job `difundir` no agenda en una
-   red que ya tiene una entrada `difundido` en el registro. El cron solo
+   red que ya tiene una entrada `difundido` en el registro, sea el de main o el
+   del PR de registro todavía abierto (rama `registro/<slug>`): lo que salió
+   cuenta aunque su registro no esté fusionado. El cron solo
    considera las historias publicadas desde el 2026-12-01, día de la primera
    difusión (`BROADCAST_SINCE` en el código): el feed trae todas, y sin ese
    tope la primera corrida abriría una propuesta por cada historia anterior al
