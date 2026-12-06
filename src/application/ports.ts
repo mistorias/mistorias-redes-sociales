@@ -18,7 +18,7 @@ export type GitHubClient = {
   openPullRequest: (branch: string) => Promise<PullRequest | null>;
   branchSha: (branch: string) => Promise<string>;
   createOrResetBranch: (branch: string, sha: string) => Promise<void>;
-  createFile: (file: {
+  writeFile: (file: {
     path: string;
     branch: string;
     content: string;

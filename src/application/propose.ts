@@ -101,7 +101,7 @@ const proposeStory = async (
 
   const sha = await github.branchSha(BASE_BRANCH);
   await github.createOrResetBranch(branch, sha);
-  await github.createFile({
+  await github.writeFile({
     path,
     branch,
     content: `${JSON.stringify(built.proposal, null, 2)}\n`,

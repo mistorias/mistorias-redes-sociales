@@ -179,10 +179,10 @@ describe("createGitHubClient", () => {
     });
   });
 
-  it("createFile sube el contenido en base64 a la rama", async () => {
+  it("writeFile sube el contenido en base64 a la rama", async () => {
     const github = await clientFor(only(201, githubFixture("content-created")));
 
-    await github.createFile({
+    await github.writeFile({
       path: "difusiones/a.json",
       branch: "difusion/a",
       content: "{}\n",

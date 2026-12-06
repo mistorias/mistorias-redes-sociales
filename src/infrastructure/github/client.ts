@@ -113,7 +113,7 @@ export const createGitHubClient = (config: GitHubConfig): GitHubClient => {
       if (!response.ok) throw fail("POST", route, response);
     },
 
-    createFile: async ({ path, branch, content, message }) =>
+    writeFile: async ({ path, branch, content, message }) =>
       expectOk("PUT", `/contents/${path}`, {
         message,
         branch,
