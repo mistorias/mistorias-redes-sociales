@@ -102,9 +102,10 @@ pnpm test:coverage    # tests con el umbral de 90%
 ```
 
 El código vive en `src/`, por capas (ver
-[docs/STANDARDS.md](docs/STANDARDS.md#estándares-de-código)), y sus tests en
-`tests/`, con las respuestas de los servicios en `tests/fixtures/`. Las
-credenciales nunca van en el repo: ver `.env.example` y el
+[docs/STANDARDS.md](docs/STANDARDS.md#estándares-de-código)), y cada test junto
+al archivo que verifica. Las respuestas de los servicios están en
+`tests/fixtures/` y los servidores falsos en `tests/support/`. Las credenciales
+nunca van en el repo: ver `.env.example` y el
 [ADR 0004](docs/adr/0004-credenciales-y-minimo-privilegio.md).
 
 ## Decisiones Técnicas
