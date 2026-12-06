@@ -65,6 +65,12 @@ describe("readBroadcastRecord", () => {
     );
   });
 
+  it("falla si el registro no es JSON", async () => {
+    await expect(read({ body: "{ story" })).rejects.toThrow(
+      /^The broadcast record http:\/\/\S+\/stories\/2026-12-03-jhair-tiene-clases\/difusion\.json is not valid JSON$/,
+    );
+  });
+
   it("falla si el registro no tiene la forma del contrato", async () => {
     await expect(
       read({ body: { ...RECORD, posts: [{ network: "x" }] } }),

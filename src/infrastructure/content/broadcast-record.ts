@@ -37,15 +37,31 @@ export const readBroadcastRecord = async (
       `The broadcast record ${url} answered HTTP ${response.status}`,
     );
   }
-  const parsed = RecordSchema.safeParse(await response.json());
+  return parseBroadcastRecord(await response.text(), url, slug);
+};
+
+// Valida el registro contra el contrato. `source` dice de dónde salió, para
+// los mensajes de error. Lo usan esta lectura y el job `registrar`.
+export const parseBroadcastRecord = (
+  content: string,
+  source: string,
+  slug: string,
+): readonly RecordedPost[] => {
+  let json: unknown;
+  try {
+    json = JSON.parse(content);
+  } catch {
+    throw new Error(`The broadcast record ${source} is not valid JSON`);
+  }
+  const parsed = RecordSchema.safeParse(json);
   if (!parsed.success) {
     throw new Error(
-      `The broadcast record ${url} has an unexpected shape: ${z.prettifyError(parsed.error)}`,
+      `The broadcast record ${source} has an unexpected shape: ${z.prettifyError(parsed.error)}`,
     );
   }
   if (parsed.data.story !== slug) {
     throw new Error(
-      `The broadcast record ${url} belongs to "${parsed.data.story}"`,
+      `The broadcast record ${source} belongs to "${parsed.data.story}"`,
     );
   }
   return parsed.data.posts;
