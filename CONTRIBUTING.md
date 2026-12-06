@@ -34,10 +34,15 @@ nvm use
 ### Gestor de Paquetes (pnpm)
 
 La versión de pnpm se define en el campo `packageManager` de `package.json`.
+Instala esa misma versión, o al menos una 12:
 
 ```bash
-npm install -g pnpm
+npm install -g pnpm@12.8.2
 ```
+
+Con un pnpm global 11, cada comando cambia a la 12 por su cuenta y agrega
+`@pnpm/exe` a `pnpm-lock.yaml`. Desde la 12, ese paquete ya no hace falta,
+porque `pnpm` es el binario nativo. Por eso esa entrada no se commitea.
 
 ## Configuración Inicial
 
