@@ -85,7 +85,7 @@ const proposeStory = async (
   if (await github.fileExists(path, BASE_BRANCH)) {
     return { kind: "skipped", slug, reason: "already proposed" };
   }
-  if (await github.hasOpenPullRequest(branch)) {
+  if ((await github.openPullRequest(branch)) !== null) {
     return { kind: "skipped", slug, reason: "open pull request" };
   }
 
@@ -101,7 +101,7 @@ const proposeStory = async (
 
   const sha = await github.branchSha(BASE_BRANCH);
   await github.createOrResetBranch(branch, sha);
-  await github.createFile({
+  await github.writeFile({
     path,
     branch,
     content: `${JSON.stringify(built.proposal, null, 2)}\n`,
