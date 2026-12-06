@@ -183,11 +183,22 @@ flowchart TD
    correr esa ejecución (_Re-run all jobs_). El job `difundir` no agenda en una
    red que ya tiene una entrada `difundido` en el registro, sea el de main o el
    del PR de registro todavía abierto (rama `registro/<slug>`): lo que salió
-   cuenta aunque su registro no esté fusionado. El cron solo
-   considera las historias publicadas desde el 2026-12-01, día de la primera
-   difusión (`BROADCAST_SINCE` en el código): el feed trae todas, y sin ese
-   tope la primera corrida abriría una propuesta por cada historia anterior al
-   flujo.
+   cuenta aunque su registro no esté fusionado. Un `fallido` sí se vuelve a
+   intentar. Para los casos que el push no cubre (una propuesta fusionada antes
+   de que existiera `difundir`, una corrida que falló antes de crear nada, una
+   cancelada hace más de 30 días, cuando GitHub ya no deja volver a correrla),
+   `difundir` se lanza a mano con el slug de una propuesta que ya está en main.
+   Sigue el mismo flujo, con su ventana, y antes de tocar Buffer exige marcar
+   que se revisó que Buffer no tiene posts de esa historia sin registrar: un
+   post que quedó agendado o _Desconocido_ no está en ningún registro, y el
+   código no lo puede encontrar de forma fiable. Corre una difusión a la vez en
+   todo el repo, `registrar` incluido, para que la siguiente lea el registro que
+   dejó la anterior. GitHub deja una sola difusión en espera: si llega otra, la
+   que esperaba se cancela sin haber empezado y hay que lanzarla a mano. El cron
+   solo considera las historias publicadas desde el 2026-12-01, día de la
+   primera difusión (`BROADCAST_SINCE` en el código): el feed trae todas, y sin
+   ese tope la primera corrida abriría una propuesta por cada historia anterior
+   al flujo.
 
 ## Consecuencias
 
