@@ -31,7 +31,7 @@ export type GitHubClient = {
   }) => Promise<PullRequest>;
 };
 
-export type DraftRequest = {
+type DraftRequest = {
   readonly network: Network;
   readonly text: string;
   readonly image: { readonly url: string; readonly altText: string };

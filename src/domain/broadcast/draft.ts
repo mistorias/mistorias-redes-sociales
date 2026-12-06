@@ -13,7 +13,7 @@ export type Draft = {
 
 // Los valores de dominio se escriben en castellano (docs/IDIOMA.md). `agendado`
 // es el post que está en la cola y todavía no tiene confirmación.
-export type PostState = "agendado" | "difundido" | "fallido";
+type PostState = "agendado" | "difundido" | "fallido";
 
 export type PostOutcome = {
   readonly state: PostState;

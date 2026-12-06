@@ -10,7 +10,7 @@ export type Network = "facebook" | "instagram" | "x";
 // Las claves son las del registro de difusión de mistorias-contenido
 // (docs/registro-de-difusion.md), para que `registrar` las copie tal cual. El
 // registro también tenía `utmCampaign`, que ya no existe: ver ADR 0003.
-export type ProposedPost = {
+type ProposedPost = {
   readonly network: Network;
   readonly text: string;
   readonly url: string;

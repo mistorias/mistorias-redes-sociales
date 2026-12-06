@@ -2,7 +2,7 @@ import { mkdtempSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
-import { discardLoggedDrafts } from "../src/application/discard.ts";
+import { discardDrafts } from "../src/application/discard.ts";
 import type { Draft } from "../src/domain/broadcast/draft.ts";
 import { createBufferClient } from "../src/infrastructure/buffer/client.ts";
 import { createBufferPostingPlatform } from "../src/infrastructure/buffer/posting-platform.ts";
@@ -49,11 +49,27 @@ const setup = async (logged: readonly Draft[]) => {
   return {
     buffer,
     draftLog,
-    discard: () => discardLoggedDrafts({ platform, draftLog }),
+    discard: (drafts?: readonly Draft[]) =>
+      discardDrafts({ platform, draftLog, drafts }),
   };
 };
 
-describe("discardLoggedDrafts", () => {
+describe("discardDrafts", () => {
+  it("borra los borradores dados, aunque la nota no los liste", async () => {
+    const { buffer, draftLog, discard } = await setup([]);
+    buffer.rejectCall("DeletePost", 2);
+
+    expect(await discard(DRAFTS)).toEqual({
+      discarded: [DRAFTS[0]],
+      failed: [
+        { draft: DRAFTS[1], error: "Buffer rejected DeletePost: Rejected" },
+      ],
+    });
+
+    expect([...buffer.posts.keys()]).toEqual(["post-2"]);
+    expect(await draftLog.read()).toEqual([DRAFTS[1]]);
+  });
+
   it("borra en Buffer los borradores anotados y vacía la nota", async () => {
     const { buffer, draftLog, discard } = await setup(DRAFTS);
 

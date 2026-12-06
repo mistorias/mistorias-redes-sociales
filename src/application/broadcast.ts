@@ -4,13 +4,13 @@
 
 import type { Draft } from "../domain/broadcast/draft.ts";
 import type { Network, Proposal } from "../domain/proposal/proposal.ts";
-import { discardEach } from "./discard.ts";
+import { discardDrafts } from "./discard.ts";
 import type { DraftLog, PostingPlatform } from "./ports.ts";
 
 // Agendar con un margen, y no para ya, deja a Buffer tiempo de tomar el post.
 const SCHEDULE_DELAY_MS = 2 * 60 * 1000;
 
-export class BroadcastError extends Error {}
+class BroadcastError extends Error {}
 
 export type ScheduledPost = Draft & {
   readonly url: string;
@@ -89,8 +89,7 @@ export const scheduleBroadcast = async ({
     await draftLog.write([]);
     return scheduled;
   } catch (error) {
-    const { failed } = await discardEach(platform, drafts());
-    await draftLog.write(failed.map(({ draft }) => draft));
+    await discardDrafts({ platform, draftLog, drafts: drafts() });
     throw error;
   }
 };

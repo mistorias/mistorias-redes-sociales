@@ -1,7 +1,7 @@
 // La ventana de cancelación: el tiempo entre crear los borradores y agendarlos
 // (ADR 0003, paso 4). Se valida antes de tocar Buffer.
 
-export const DEFAULT_CANCEL_WINDOW_SECONDS = 60;
+const DEFAULT_CANCEL_WINDOW_SECONDS = 60;
 const MIN_SECONDS = 10;
 const MAX_SECONDS = 3600;
 
