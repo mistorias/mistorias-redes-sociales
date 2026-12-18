@@ -27,7 +27,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.1",
     "knip": "^6.53.0",
-    "markdown-it": "^15.0.3",
+    "markdown-it": "^15.1.0",
     "markdownlint-cli2": "^0.24.2",
     "markdownlint-cli2-formatter-pretty": "^0.0.10",
     "prettier": "^3.10.2",
