@@ -171,8 +171,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@github/markdownlint-github':
-        specifier: ^0.8.5
-        version: 0.8.5
+        specifier: ^0.8.6
+        version: 0.8.6
       '@stryker-mutator/core':
         specifier: ^10.1.1
         version: 10.1.1(@types/node@26.6.12)
@@ -443,8 +443,8 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@github/markdownlint-github@0.8.5':
-    resolution: {integrity: sha512-0DCQy4Wfsz7wXybf1t295DvQ5zQPglZF3JdWBWepANsb7cn+DFdvwOfBP434o7MvOfrMWk9LRycIVBXYilb3VA==}
+  '@github/markdownlint-github@0.8.6':
+    resolution: {integrity: sha512-j60xUtZ3ZPE/xQLcCqvZJuTw4m4cgI6HGXPcvyi+TAyRHvKNT3/2N9Whmu3SNU0BAYINTSWavJ68GlKlRj/Yvg==}
     engines: {node: ^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0}
 
   '@inquirer/ansi@2.1.1':
@@ -2492,7 +2492,7 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@github/markdownlint-github@0.8.5':
+  '@github/markdownlint-github@0.8.6':
     dependencies:
       lodash-es: 4.18.1
       markdown-it: 15.0.3
