@@ -171,8 +171,8 @@ importers:
         version: 4.6.7
     devDependencies:
       '@github/markdownlint-github':
-        specifier: ^0.8.6
-        version: 0.8.6
+        specifier: ^0.8.7
+        version: 0.8.7
       '@stryker-mutator/core':
         specifier: ^10.1.1
         version: 10.1.1(@types/node@26.6.12)
@@ -443,8 +443,8 @@ packages:
   '@emnapi/wasi-threads@2.2.0':
     resolution: {integrity: sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==}
 
-  '@github/markdownlint-github@0.8.6':
-    resolution: {integrity: sha512-j60xUtZ3ZPE/xQLcCqvZJuTw4m4cgI6HGXPcvyi+TAyRHvKNT3/2N9Whmu3SNU0BAYINTSWavJ68GlKlRj/Yvg==}
+  '@github/markdownlint-github@0.8.7':
+    resolution: {integrity: sha512-c5MyhkdCS810yaTRWzOLFo4wVai/fP1q5IfLkXiPiNH5HiLT7yhTJrcqTz89D5V/o87N5LsodGJkNaReRvKTuw==}
     engines: {node: ^18.14.0 || ^20.0.0 || ^22.0.0 || >=24.0.0}
 
   '@inquirer/ansi@2.1.1':
@@ -1670,6 +1670,10 @@ packages:
     resolution: {integrity: sha512-E6taz2PK9J4gjjLUWLEbUO3l6wnlxUMY4rD221N9SQgusthhVyumVewMFdH+qSnIvD6y4Gq5pcEpIhUCeVnsCQ==}
     hasBin: true
 
+  markdown-it@15.1.1:
+    resolution: {integrity: sha512-WFl3qzM6UE+l16RsKrMG36JkOZKNiKWqnhDvw5ImDyMyqsxYET5IZa8sl1q2I3kal99j+9MKi8xmvIaQ4DG2xg==}
+    hasBin: true
+
   markdownlint-cli2-formatter-default@0.0.6:
     resolution: {integrity: sha512-VVDGKsq9sgzu378swJ0fcHfSicUnMxnL8gnLm/Q4J/xsNJ4e5bA6lvAz7PCzIl0/No0lHyaWdqVD2jotxOSFMQ==}
     peerDependencies:
@@ -2502,10 +2506,10 @@ snapshots:
       tslib: 2.9.1
     optional: true
 
-  '@github/markdownlint-github@0.8.6':
+  '@github/markdownlint-github@0.8.7':
     dependencies:
       lodash-es: 4.18.1
-      markdown-it: 15.0.3
+      markdown-it: 15.1.1
 
   '@inquirer/ansi@2.1.1': {}
 
@@ -3477,6 +3481,15 @@ snapshots:
       uc.micro: 3.0.0
 
   markdown-it@15.1.0:
+    dependencies:
+      argparse: 3.0.4
+      entities: 8.1.0
+      linkify-it: 6.1.2
+      mdurl: 2.1.0
+      punycode.js: 2.3.1
+      uc.micro: 3.0.0
+
+  markdown-it@15.1.1:
     dependencies:
       argparse: 3.0.4
       entities: 8.1.0
